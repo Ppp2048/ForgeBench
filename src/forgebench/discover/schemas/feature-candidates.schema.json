@@ -1,0 +1,126 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://forgebench.local/schemas/discover/feature-candidates-1.0.0.json",
+ "title": "ForgeBench feature candidates",
+ "type": "object",
+ "required": ["schema", "schema_version", "commit", "snapshot_id", "manifest_sha256", "engine", "data"],
+ "additionalProperties": false,
+ "properties": {
+  "schema": {"const": "forgebench.feature-candidates"},
+  "schema_version": {"type": "string"},
+  "commit": {"type": ["string", "null"]},
+  "snapshot_id": {"type": "string"},
+  "manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+  "engine": {
+   "type": "object",
+   "required": ["name", "version", "method", "executes_repository_code"],
+   "properties": {"executes_repository_code": {"const": false}}
+  },
+  "data": {
+   "type": "object",
+   "required": ["summary", "candidates", "skipped_preconditions", "extension_points", "limitations"],
+   "properties": {
+    "candidates": {"type": "array", "items": {"$ref": "#/$defs/candidate"}},
+    "skipped_preconditions": {"type": "array", "items": {
+     "type": "object", "required": ["pattern", "entity", "reason", "evidence"],
+     "properties": {"evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}}}}}
+   }
+  }
+ },
+ "$defs": {
+  "evidence": {
+   "type": "object",
+   "required": ["file", "lines", "method", "confidence", "basis"],
+   "properties": {
+    "file": {"type": ["string", "null"]},
+    "lines": {"type": ["array", "null"], "items": {"type": "integer", "minimum": 1}, "minItems": 2, "maxItems": 2},
+    "method": {"type": "string", "minLength": 1},
+    "confidence": {"enum": ["high", "medium", "low"]},
+    "basis": {"enum": ["observed", "inferred"]},
+    "note": {"type": "string"}
+   }
+  },
+  "evs": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+  "component": {
+   "type": "object",
+   "required": ["action", "kind", "target", "file", "layer", "reason", "evidence"],
+   "properties": {
+    "action": {"enum": ["modify", "create", "reuse"]},
+    "kind": {"enum": ["symbol", "file", "new-symbol", "new-file"]},
+    "target": {"type": "string", "minLength": 1},
+    "reason": {"type": "string", "minLength": 1},
+    "evidence": {"anyOf": [{"$ref": "#/$defs/evidence"}, {"type": "null"}]}
+   }
+  },
+  "dimension": {
+   "type": "object", "required": ["score", "formula", "inputs"],
+   "properties": {"score": {"type": "number", "minimum": 0, "maximum": 1}, "formula": {"type": "string"}, "inputs": {"type": "object"}}
+  },
+  "edge": {
+   "type": "object",
+   "required": ["source", "target", "relation", "confidence", "basis", "depth", "evidence"],
+   "properties": {
+    "confidence": {"enum": ["high", "medium", "low"]},
+    "basis": {"enum": ["observed", "inferred"]},
+    "depth": {"type": "integer", "minimum": 1},
+    "evidence": {"$ref": "#/$defs/evs"}
+   }
+  },
+  "candidate": {
+   "type": "object",
+   "required": ["id", "status", "pattern", "family", "category", "entity", "name", "user_problem", "behavior",
+                "acceptance_criteria", "components", "reused", "new_capabilities", "references", "dependencies",
+                "risks", "analogs", "clarity", "schema_change", "impact", "scores", "rejections"],
+   "properties": {
+    "id": {"type": "string", "pattern": "^F-[0-9a-f]{10}$"},
+    "status": {"enum": ["selected", "reserve", "suppressed", "rejected"]},
+    "rank": {"type": "integer", "minimum": 1},
+    "category": {"enum": ["api", "business-logic", "data-model", "workflow", "integration", "cross-module"]},
+    "name": {"type": "string", "minLength": 1},
+    "user_problem": {"type": "string", "minLength": 1},
+    "behavior": {"type": "object", "required": ["summary"], "properties": {"summary": {"type": "string", "minLength": 1}}},
+    "acceptance_criteria": {"type": "array", "items": {
+     "type": "object", "required": ["id", "given", "when", "then", "check"],
+     "properties": {"check": {"enum": ["http", "unit", "db"]}}}},
+    "components": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/component"}},
+    "reused": {"type": "array", "items": {"type": "object", "required": ["name", "evidence"],
+                                          "properties": {"evidence": {"anyOf": [{"$ref": "#/$defs/evidence"}, {"type": "null"}]}}}},
+    "references": {"$ref": "#/$defs/evs"},
+    "dependencies": {
+     "type": "object", "required": ["internal", "external_packages", "infrastructure"],
+     "properties": {"infrastructure": {"type": "array", "items": {
+      "type": "object", "required": ["name", "available", "detail", "evidence"],
+      "properties": {"available": {"type": "boolean"}, "evidence": {"$ref": "#/$defs/evs"}}}}}
+    },
+    "risks": {"type": "array", "items": {"type": "object", "required": ["risk", "severity", "evidence"],
+                                         "properties": {"severity": {"enum": ["low", "medium", "high"]},
+                                                        "evidence": {"$ref": "#/$defs/evs"}}}},
+    "analogs": {"type": "array", "items": {"type": "object", "required": ["description", "evidence"],
+                                           "properties": {"evidence": {"$ref": "#/$defs/evs"}}}},
+    "impact": {
+     "type": "object", "required": ["nodes", "edges", "summary"],
+     "properties": {
+      "nodes": {"type": "array", "items": {"type": "object", "required": ["id", "type", "role"],
+                                           "properties": {"role": {"enum": ["direct", "reused", "indirect", "context"]}}}},
+      "edges": {"type": "array", "items": {"$ref": "#/$defs/edge"}},
+      "summary": {"type": "object", "required": ["directly_modified", "new_elements", "indirectly_affected", "apis",
+                                                 "db_entities", "external_services", "tests_likely_affected", "counts"]}
+     }
+    },
+    "scores": {
+     "type": "object", "required": ["method", "dimensions", "total", "verdict", "weights"],
+     "properties": {
+      "method": {"const": "rule-based"},
+      "total": {"type": "number", "minimum": 0, "maximum": 1},
+      "verdict": {"enum": ["feasible", "feasible-with-risks", "weak"]},
+      "dimensions": {"type": "object", "additionalProperties": {"$ref": "#/$defs/dimension"},
+                     "required": ["architectural_compatibility", "implementation_scope", "dependency_complexity", "testability",
+                                  "infrastructure_availability", "regression_risk", "behavior_clarity"]}
+     }
+    },
+    "rejections": {"type": "array", "items": {"type": "object", "required": ["rule", "detail", "evidence"],
+                                              "properties": {"rule": {"pattern": "^R[1-6]-"}, "evidence": {"$ref": "#/$defs/evs"}}}}
+   }
+  }
+ }
+}

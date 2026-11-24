@@ -1,0 +1,145 @@
+{
+ "commit": "e3f79f4fde5f7c107f70a20730b17240a05ba99b",
+ "data": {
+  "candidates": [],
+  "extension_points": {
+   "counts": {
+    "notification": 2
+   },
+   "points": [
+    {
+     "adds": "new notification triggered from an existing workflow",
+     "callers": [],
+     "evidence": [
+      {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "more_itertools/more.py",
+       "lines": [
+        5497,
+        5503
+       ],
+       "method": "name-pattern:notification"
+      }
+     ],
+     "external_packages": [],
+     "file": "more_itertools/more.py",
+     "id": "xp:notification:more_itertools/more.py#serialize.send",
+     "kind": "notification",
+     "target": "more_itertools/more.py#serialize.send"
+    },
+    {
+     "adds": "new notification triggered from an existing workflow",
+     "callers": [],
+     "evidence": [
+      {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "more_itertools/more.pyi",
+       "lines": [
+        1010,
+        1010
+       ],
+       "method": "name-pattern:notification"
+      }
+     ],
+     "external_packages": [
+      "_typeshed"
+     ],
+     "file": "more_itertools/more.pyi",
+     "id": "xp:notification:more_itertools/more.pyi#serialize.send",
+     "kind": "notification",
+     "target": "more_itertools/more.pyi#serialize.send"
+    }
+   ],
+   "schema_change": {
+    "evidence": [],
+    "files": [],
+    "location": null,
+    "mechanism": null,
+    "note": "no migration tool, DDL script or ORM schema synchronisation found"
+   }
+  },
+  "limitations": [
+   "Candidates come from a fixed catalog of feature patterns; the engine does not invent features outside it.",
+   "Component bindings rely on Phase 2 static facts (call graph, roles, ORM models); dynamic dispatch and runtime registration are invisible, so impact graphs can miss affected code.",
+   "Indirect impact is limited to two call hops and 25 references per modified class.",
+   "Feasibility scores are formulas over counts; they rank candidates and are not calibrated probabilities.",
+   "Related test files are found by static reach, request paths in tests and file names; a test that exercises the code another way is not found.",
+   "Prose (user problem, behaviour, acceptance criteria) is filled from pattern templates with names from the code."
+  ],
+  "skipped_preconditions": [],
+  "summary": {
+   "by_status": {
+    "rejected": 0,
+    "reserve": 0,
+    "selected": 0,
+    "suppressed": 0
+   },
+   "candidates_generated": 0,
+   "pattern_runs": [
+    {
+     "candidates": 0,
+     "pattern": "crud-gap"
+    },
+    {
+     "candidates": 0,
+     "pattern": "list-query"
+    },
+    {
+     "candidates": 0,
+     "pattern": "csv-export"
+    },
+    {
+     "candidates": 0,
+     "pattern": "child-collection"
+    },
+    {
+     "candidates": 0,
+     "pattern": "parent-aggregate"
+    },
+    {
+     "candidates": 0,
+     "pattern": "timestamps"
+    },
+    {
+     "candidates": 0,
+     "pattern": "transfer"
+    },
+    {
+     "candidates": 0,
+     "pattern": "uniqueness"
+    },
+    {
+     "candidates": 0,
+     "pattern": "notification"
+    },
+    {
+     "candidates": 0,
+     "pattern": "archive"
+    }
+   ],
+   "rejections_by_rule": {},
+   "selected_by_category": {
+    "api": 0,
+    "business-logic": 0,
+    "cross-module": 0,
+    "data-model": 0,
+    "integration": 0,
+    "workflow": 0
+   },
+   "source_files_mismatched": []
+  }
+ },
+ "engine": {
+  "executes_repository_code": false,
+  "limit": 12,
+  "method": "rule-based (no LLM)",
+  "name": "forgebench-discover",
+  "version": "0.1.0"
+ },
+ "manifest_sha256": "787e7421773953311534a606495f084199e643e53b1c361fab1fdebfdca86f84",
+ "schema": "forgebench.feature-candidates",
+ "schema_version": "1.0.0",
+ "snapshot_id": "a7d530294fb26921098abe5d79b6242a62b031a99d7f5456215727ad66a31730"
+}

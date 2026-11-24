@@ -1,0 +1,2732 @@
+{
+ "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
+ "data": {
+  "api_prefix": "",
+  "base_types": [
+   {
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java",
+     "lines": [
+      32,
+      51
+     ],
+     "method": "orm-rule:JPA (MappedSuperclass)"
+    },
+    "model": "src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java#BaseEntity",
+    "name": "BaseEntity"
+   },
+   {
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/model/NamedEntity.java",
+     "lines": [
+      30,
+      51
+     ],
+     "method": "orm-rule:JPA (MappedSuperclass)"
+    },
+    "model": "src/main/java/org/springframework/samples/petclinic/model/NamedEntity.java#NamedEntity",
+    "name": "NamedEntity"
+   },
+   {
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+     "lines": [
+      28,
+      57
+     ],
+     "method": "orm-rule:JPA (MappedSuperclass)"
+    },
+    "model": "src/main/java/org/springframework/samples/petclinic/model/Person.java#Person",
+    "name": "Person"
+   }
+  ],
+  "business_concepts": [
+   "Owner",
+   "Pet",
+   "PetType",
+   "Specialty",
+   "Vet",
+   "Visit",
+   "oups"
+  ],
+  "business_rules": [
+   {
+    "argument": null,
+    "constraint": "NotBlank",
+    "entity": "Owner",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+     "lines": [
+      53,
+      53
+     ],
+     "method": "source-constraint:java"
+    },
+    "field": "address",
+    "kind": "field-constraint",
+    "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java#Owner"
+   },
+   {
+    "argument": "(max = 255)",
+    "constraint": "Size",
+    "entity": "Owner",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+     "lines": [
+      54,
+      54
+     ],
+     "method": "source-constraint:java"
+    },
+    "field": "address",
+    "kind": "field-constraint",
+    "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java#Owner"
+   },
+   {
+    "argument": null,
+    "constraint": "NotBlank",
+    "entity": "Owner",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+     "lines": [
+      58,
+      58
+     ],
+     "method": "source-constraint:java"
+    },
+    "field": "city",
+    "kind": "field-constraint",
+    "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java#Owner"
+   },
+   {
+    "argument": "(max = 80)",
+    "constraint": "Size",
+    "entity": "Owner",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+     "lines": [
+      59,
+      59
+     ],
+     "method": "source-constraint:java"
+    },
+    "field": "city",
+    "kind": "field-constraint",
+    "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java#Owner"
+   },
+   {
+    "argument": null,
+    "constraint": "NotBlank",
+    "entity": "Owner",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+     "lines": [
+      63,
+      63
+     ],
+     "method": "source-constraint:java"
+    },
+    "field": "telephone",
+    "kind": "field-constraint",
+    "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java#Owner"
+   },
+   {
+    "argument": "(regexp = \"\\\\d{10}\", message = \"{telephone.invalid}\")",
+    "constraint": "Pattern",
+    "entity": "Owner",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+     "lines": [
+      64,
+      64
+     ],
+     "method": "source-constraint:java"
+    },
+    "field": "telephone",
+    "kind": "field-constraint",
+    "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java#Owner"
+   },
+   {
+    "condition": "ownersResults.isEmpty()",
+    "entity": "Owner",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+     "lines": [
+      116,
+      118
+     ],
+     "method": "source-rule:java"
+    },
+    "field": "lastName",
+    "kind": "existence",
+    "message": "not found",
+    "status": null,
+    "symbol": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java#OwnerController.processFindForm"
+   },
+   {
+    "condition": "!Objects.equals(owner.getId(), ownerId)",
+    "entity": "Owner",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+     "lines": [
+      161,
+      162
+     ],
+     "method": "source-rule:java"
+    },
+    "field": "id",
+    "kind": "validation",
+    "message": "The owner ID in the form does not match the URL.",
+    "status": null,
+    "symbol": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java#OwnerController.processUpdateOwnerForm"
+   },
+   {
+    "condition": "StringUtils.hasText(pet.getName()) && pet.isNew() && owner.getPet(pet.getName(), true) != null",
+    "entity": "Pet",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+     "lines": [
+      111,
+      112
+     ],
+     "method": "source-rule:java"
+    },
+    "field": "name",
+    "kind": "uniqueness",
+    "message": "already exists",
+    "status": null,
+    "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java#PetController.processCreationForm"
+   },
+   {
+    "condition": "pet.getBirthDate() != null && pet.getBirthDate().isAfter(currentDate)",
+    "entity": "Pet",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+     "lines": [
+      116,
+      117
+     ],
+     "method": "source-rule:java"
+    },
+    "field": "birthDate",
+    "kind": "validation",
+    "message": "typeMismatch.birthDate",
+    "status": null,
+    "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java#PetController.processCreationForm"
+   },
+   {
+    "condition": "!isDuplicatePetNameViolation(ex)",
+    "entity": "Pet",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+     "lines": [
+      129,
+      132
+     ],
+     "method": "source-rule:java"
+    },
+    "field": "name",
+    "kind": "uniqueness",
+    "message": "already exists",
+    "status": null,
+    "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java#PetController.processCreationForm"
+   },
+   {
+    "condition": "existingPet != null && !Objects.equals(existingPet.getId(), pet.getId())",
+    "entity": "Pet",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+     "lines": [
+      153,
+      154
+     ],
+     "method": "source-rule:java"
+    },
+    "field": "name",
+    "kind": "uniqueness",
+    "message": "already exists",
+    "status": null,
+    "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java#PetController.processUpdateForm"
+   },
+   {
+    "condition": "pet.getBirthDate() != null && pet.getBirthDate().isAfter(currentDate)",
+    "entity": "Pet",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+     "lines": [
+      159,
+      160
+     ],
+     "method": "source-rule:java"
+    },
+    "field": "birthDate",
+    "kind": "validation",
+    "message": "typeMismatch.birthDate",
+    "status": null,
+    "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java#PetController.processUpdateForm"
+   },
+   {
+    "condition": "!isDuplicatePetNameViolation(ex)",
+    "entity": "Pet",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+     "lines": [
+      171,
+      174
+     ],
+     "method": "source-rule:java"
+    },
+    "field": "name",
+    "kind": "uniqueness",
+    "message": "already exists",
+    "status": null,
+    "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java#PetController.processUpdateForm"
+   },
+   {
+    "argument": null,
+    "constraint": "NotBlank",
+    "entity": "Visit",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/Visit.java",
+     "lines": [
+      43,
+      43
+     ],
+     "method": "source-constraint:java"
+    },
+    "field": "description",
+    "kind": "field-constraint",
+    "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Visit.java#Visit"
+   },
+   {
+    "argument": "(max = 255)",
+    "constraint": "Size",
+    "entity": "Visit",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/Visit.java",
+     "lines": [
+      44,
+      44
+     ],
+     "method": "source-constraint:java"
+    },
+    "field": "description",
+    "kind": "field-constraint",
+    "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Visit.java#Visit"
+   },
+   {
+    "condition": "visit.getDate() != null && !visit.getDate().isAfter(LocalDate.now())",
+    "entity": "Visit",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
+     "lines": [
+      100,
+      101
+     ],
+     "method": "source-rule:java"
+    },
+    "field": "date",
+    "kind": "validation",
+    "message": "typeMismatch.visitDate",
+    "status": null,
+    "symbol": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java#VisitController.processNewVisitForm"
+   },
+   {
+    "condition": null,
+    "entity": null,
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/system/CrashController.java",
+     "lines": [
+      33,
+      33
+     ],
+     "method": "source-rule:java"
+    },
+    "field": null,
+    "kind": "validation",
+    "message": null,
+    "status": null,
+    "symbol": "src/main/java/org/springframework/samples/petclinic/system/CrashController.java#CrashController.triggerException"
+   }
+  ],
+  "capabilities": [
+   {
+    "entity": "Owner",
+    "operations": {
+     "create": [
+      "ep0006"
+     ],
+     "create-form": [
+      "ep0005"
+     ],
+     "list": [
+      "ep0003"
+     ],
+     "read": [
+      "ep0007"
+     ],
+     "search-form": [
+      "ep0004"
+     ],
+     "update": [
+      "ep0009"
+     ],
+     "update-form": [
+      "ep0008"
+     ]
+    },
+    "styles": [
+     "view"
+    ]
+   },
+   {
+    "entity": "Pet",
+    "operations": {
+     "create": [
+      "ep0011"
+     ],
+     "create-form": [
+      "ep0010"
+     ],
+     "update": [
+      "ep0013"
+     ],
+     "update-form": [
+      "ep0012"
+     ]
+    },
+    "styles": [
+     "view"
+    ]
+   },
+   {
+    "entity": "Vet",
+    "operations": {
+     "list": [
+      "ep0016",
+      "ep0017"
+     ]
+    },
+    "styles": [
+     "json",
+     "view"
+    ]
+   },
+   {
+    "entity": "Visit",
+    "operations": {
+     "create": [
+      "ep0015"
+     ],
+     "create-form": [
+      "ep0014"
+     ]
+    },
+    "styles": [
+     "view"
+    ]
+   }
+  ],
+  "entities": [
+   {
+    "children": [
+     {
+      "entity": "Pet",
+      "evidence": {
+       "basis": "observed",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+       "lines": [
+        67,
+        70
+       ],
+       "method": "orm-rule:JPA-@OneToMany"
+      },
+      "via": "pets"
+     }
+    ],
+    "components": [
+     {
+      "evidence": {
+       "basis": "observed",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+       "lines": [
+        48,
+        188
+       ],
+       "method": "annotation:@Controller"
+      },
+      "role": "controller",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java#OwnerController"
+     },
+     {
+      "evidence": {
+       "basis": "observed",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java",
+       "lines": [
+        36,
+        62
+       ],
+       "method": "extends Spring Data repository"
+      },
+      "role": "repository",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java#OwnerRepository"
+     }
+    ],
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+     "lines": [
+      48,
+      188
+     ],
+     "method": "orm-rule:JPA"
+    },
+    "fields": [
+     {
+      "lines": [
+       31,
+       34
+      ],
+      "name": "firstName",
+      "type": "String"
+     },
+     {
+      "lines": [
+       35,
+       37
+      ],
+      "name": "id",
+      "primary_key": true,
+      "type": "Integer"
+     },
+     {
+      "lines": [
+       36,
+       39
+      ],
+      "name": "lastName",
+      "type": "String"
+     },
+     {
+      "lines": [
+       52,
+       55
+      ],
+      "name": "address",
+      "type": "String"
+     },
+     {
+      "lines": [
+       57,
+       60
+      ],
+      "name": "city",
+      "type": "String"
+     },
+     {
+      "lines": [
+       62,
+       65
+      ],
+      "name": "telephone",
+      "type": "String"
+     },
+     {
+      "lines": [
+       67,
+       70
+      ],
+      "name": "pets",
+      "type": "List<Pet>"
+     }
+    ],
+    "file": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+    "id": "entity:Owner",
+    "models": [
+     "src/main/java/org/springframework/samples/petclinic/owner/Owner.java#Owner"
+    ],
+    "name": "Owner",
+    "orm": "JPA",
+    "parents": [],
+    "relationships": [
+     {
+      "evidence": {
+       "basis": "observed",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+       "lines": [
+        67,
+        70
+       ],
+       "method": "orm-rule:JPA-@OneToMany"
+      },
+      "field": "pets",
+      "kind": "one-to-many",
+      "target": "Pet"
+     }
+    ],
+    "representations": [],
+    "table": "owners",
+    "user_like": false
+   },
+   {
+    "children": [
+     {
+      "entity": "Visit",
+      "evidence": {
+       "basis": "observed",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+       "lines": [
+        56,
+        59
+       ],
+       "method": "orm-rule:JPA-@OneToMany"
+      },
+      "via": "visits"
+     }
+    ],
+    "components": [
+     {
+      "evidence": {
+       "basis": "observed",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+       "lines": [
+        47,
+        207
+       ],
+       "method": "annotation:@Controller"
+      },
+      "role": "controller",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java#PetController"
+     }
+    ],
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+     "lines": [
+      44,
+      85
+     ],
+     "method": "orm-rule:JPA"
+    },
+    "fields": [
+     {
+      "lines": [
+       33,
+       35
+      ],
+      "name": "name",
+      "type": "String"
+     },
+     {
+      "lines": [
+       35,
+       37
+      ],
+      "name": "id",
+      "primary_key": true,
+      "type": "Integer"
+     },
+     {
+      "lines": [
+       48,
+       50
+      ],
+      "name": "birthDate",
+      "type": "LocalDate"
+     },
+     {
+      "lines": [
+       52,
+       54
+      ],
+      "name": "type",
+      "type": "PetType"
+     },
+     {
+      "lines": [
+       56,
+       59
+      ],
+      "name": "visits",
+      "type": "Set<Visit>"
+     }
+    ],
+    "file": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+    "id": "entity:Pet",
+    "models": [
+     "src/main/java/org/springframework/samples/petclinic/owner/Pet.java#Pet"
+    ],
+    "name": "Pet",
+    "orm": "JPA",
+    "parents": [
+     {
+      "entity": "Owner",
+      "evidence": {
+       "basis": "observed",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+       "lines": [
+        67,
+        70
+       ],
+       "method": "orm-rule:JPA-@OneToMany"
+      },
+      "via": "pets"
+     },
+     {
+      "entity": "PetType",
+      "evidence": {
+       "basis": "observed",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+       "lines": [
+        52,
+        54
+       ],
+       "method": "orm-rule:JPA-@ManyToOne"
+      },
+      "via": "type"
+     }
+    ],
+    "relationships": [
+     {
+      "evidence": {
+       "basis": "observed",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+       "lines": [
+        52,
+        54
+       ],
+       "method": "orm-rule:JPA-@ManyToOne"
+      },
+      "field": "type",
+      "kind": "many-to-one",
+      "target": "PetType"
+     },
+     {
+      "evidence": {
+       "basis": "observed",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+       "lines": [
+        56,
+        59
+       ],
+       "method": "orm-rule:JPA-@OneToMany"
+      },
+      "field": "visits",
+      "kind": "one-to-many",
+      "target": "Visit"
+     }
+    ],
+    "representations": [],
+    "table": "pets",
+    "user_like": false
+   },
+   {
+    "children": [
+     {
+      "entity": "Pet",
+      "evidence": {
+       "basis": "observed",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+       "lines": [
+        52,
+        54
+       ],
+       "method": "orm-rule:JPA-@ManyToOne"
+      },
+      "via": "type"
+     }
+    ],
+    "components": [
+     {
+      "evidence": {
+       "basis": "observed",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/PetTypeFormatter.java",
+       "lines": [
+        36,
+        62
+       ],
+       "method": "annotation:@Component"
+      },
+      "role": "component",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetTypeFormatter.java#PetTypeFormatter"
+     },
+     {
+      "evidence": {
+       "basis": "observed",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/PetTypeRepository.java",
+       "lines": [
+        30,
+        39
+       ],
+       "method": "extends Spring Data repository"
+      },
+      "role": "repository",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetTypeRepository.java#PetTypeRepository"
+     }
+    ],
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/PetType.java",
+     "lines": [
+      26,
+      30
+     ],
+     "method": "orm-rule:JPA"
+    },
+    "fields": [
+     {
+      "lines": [
+       33,
+       35
+      ],
+      "name": "name",
+      "type": "String"
+     },
+     {
+      "lines": [
+       35,
+       37
+      ],
+      "name": "id",
+      "primary_key": true,
+      "type": "Integer"
+     }
+    ],
+    "file": "src/main/java/org/springframework/samples/petclinic/owner/PetType.java",
+    "id": "entity:PetType",
+    "models": [
+     "src/main/java/org/springframework/samples/petclinic/owner/PetType.java#PetType"
+    ],
+    "name": "PetType",
+    "orm": "JPA",
+    "parents": [],
+    "relationships": [],
+    "representations": [],
+    "table": "types",
+    "user_like": false
+   },
+   {
+    "children": [],
+    "components": [],
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/vet/Specialty.java",
+     "lines": [
+      28,
+      32
+     ],
+     "method": "orm-rule:JPA"
+    },
+    "fields": [
+     {
+      "lines": [
+       33,
+       35
+      ],
+      "name": "name",
+      "type": "String"
+     },
+     {
+      "lines": [
+       35,
+       37
+      ],
+      "name": "id",
+      "primary_key": true,
+      "type": "Integer"
+     }
+    ],
+    "file": "src/main/java/org/springframework/samples/petclinic/vet/Specialty.java",
+    "id": "entity:Specialty",
+    "models": [
+     "src/main/java/org/springframework/samples/petclinic/vet/Specialty.java#Specialty"
+    ],
+    "name": "Specialty",
+    "orm": "JPA",
+    "parents": [],
+    "relationships": [],
+    "representations": [],
+    "table": "specialties",
+    "user_like": false
+   },
+   {
+    "children": [],
+    "components": [
+     {
+      "evidence": {
+       "basis": "observed",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+       "lines": [
+        36,
+        81
+       ],
+       "method": "annotation:@Controller"
+      },
+      "role": "controller",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java#VetController"
+     },
+     {
+      "evidence": {
+       "basis": "observed",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java",
+       "lines": [
+        38,
+        58
+       ],
+       "method": "extends Spring Data repository"
+      },
+      "role": "repository",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java#VetRepository"
+     }
+    ],
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/vet/Vet.java",
+     "lines": [
+      43,
+      74
+     ],
+     "method": "orm-rule:JPA"
+    },
+    "fields": [
+     {
+      "lines": [
+       31,
+       34
+      ],
+      "name": "firstName",
+      "type": "String"
+     },
+     {
+      "lines": [
+       35,
+       37
+      ],
+      "name": "id",
+      "primary_key": true,
+      "type": "Integer"
+     },
+     {
+      "lines": [
+       36,
+       39
+      ],
+      "name": "lastName",
+      "type": "String"
+     },
+     {
+      "lines": [
+       47,
+       50
+      ],
+      "name": "specialties",
+      "type": "Set<Specialty>"
+     }
+    ],
+    "file": "src/main/java/org/springframework/samples/petclinic/vet/Vet.java",
+    "id": "entity:Vet",
+    "models": [
+     "src/main/java/org/springframework/samples/petclinic/vet/Vet.java#Vet"
+    ],
+    "name": "Vet",
+    "orm": "JPA",
+    "parents": [],
+    "relationships": [
+     {
+      "evidence": {
+       "basis": "observed",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/vet/Vet.java",
+       "lines": [
+        47,
+        50
+       ],
+       "method": "orm-rule:JPA-@ManyToMany"
+      },
+      "field": "specialties",
+      "kind": "many-to-many",
+      "target": "Specialty"
+     }
+    ],
+    "representations": [
+     "src/main/java/org/springframework/samples/petclinic/vet/Vets.java#Vets"
+    ],
+    "table": "vets",
+    "user_like": false
+   },
+   {
+    "children": [],
+    "components": [
+     {
+      "evidence": {
+       "basis": "observed",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
+       "lines": [
+        42,
+        114
+       ],
+       "method": "annotation:@Controller"
+      },
+      "role": "controller",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java#VisitController"
+     }
+    ],
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/Visit.java",
+     "lines": [
+      35,
+      70
+     ],
+     "method": "orm-rule:JPA"
+    },
+    "fields": [
+     {
+      "lines": [
+       35,
+       37
+      ],
+      "name": "id",
+      "primary_key": true,
+      "type": "Integer"
+     },
+     {
+      "lines": [
+       39,
+       41
+      ],
+      "name": "date",
+      "type": "LocalDate"
+     },
+     {
+      "lines": [
+       43,
+       45
+      ],
+      "name": "description",
+      "type": "String"
+     }
+    ],
+    "file": "src/main/java/org/springframework/samples/petclinic/owner/Visit.java",
+    "id": "entity:Visit",
+    "models": [
+     "src/main/java/org/springframework/samples/petclinic/owner/Visit.java#Visit"
+    ],
+    "name": "Visit",
+    "orm": "JPA",
+    "parents": [
+     {
+      "entity": "Pet",
+      "evidence": {
+       "basis": "observed",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+       "lines": [
+        56,
+        59
+       ],
+       "method": "orm-rule:JPA-@OneToMany"
+      },
+      "via": "visits"
+     }
+    ],
+    "relationships": [],
+    "representations": [],
+    "table": "visits",
+    "user_like": false
+   }
+  ],
+  "event_markers": [],
+  "integrations": [
+   {
+    "category": "database",
+    "evidence": [
+     {
+      "basis": "observed",
+      "confidence": "medium",
+      "file": "build.gradle",
+      "lines": [
+       46,
+       46
+      ],
+      "method": "regex:gradle"
+     },
+     {
+      "basis": "observed",
+      "confidence": "high",
+      "file": "pom.xml",
+      "lines": [
+       78,
+       78
+      ],
+      "method": "parse:pom.xml"
+     },
+     {
+      "basis": "observed",
+      "confidence": "medium",
+      "file": "build.gradle",
+      "lines": [
+       47,
+       47
+      ],
+      "method": "regex:gradle"
+     }
+    ],
+    "packages": [
+     "com.h2database:h2",
+     "com.h2database:h2",
+     "com.mysql:mysql-connector-j",
+     "com.mysql:mysql-connector-j",
+     "org.postgresql:postgresql",
+     "org.postgresql:postgresql"
+    ]
+   },
+   {
+    "category": "orm/query",
+    "evidence": [
+     {
+      "basis": "observed",
+      "confidence": "high",
+      "file": "src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java",
+      "lines": [
+       20,
+       20
+      ],
+      "method": "import-statement"
+     },
+     {
+      "basis": "observed",
+      "confidence": "high",
+      "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+      "lines": [
+       22,
+       22
+      ],
+      "method": "import-statement"
+     }
+    ],
+    "packages": [
+     "jakarta.persistence",
+     "org.springframework.data"
+    ]
+   }
+  ],
+  "notifications": [],
+  "operations": [
+   {
+    "action": "root",
+    "auth": null,
+    "endpoint": "ep0001",
+    "entity": null,
+    "entity_basis": null,
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/system/WelcomeController.java",
+     "lines": [
+      25,
+      28
+     ],
+     "method": "annotation:@GetMapping"
+    },
+    "handler": "src/main/java/org/springframework/samples/petclinic/system/WelcomeController.java#WelcomeController.welcome",
+    "method": "GET",
+    "op": "action",
+    "parents": [],
+    "path": "/",
+    "scope": "collection",
+    "style": "view"
+   },
+   {
+    "action": "oups",
+    "auth": null,
+    "endpoint": "ep0002",
+    "entity": null,
+    "entity_basis": null,
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/system/CrashController.java",
+     "lines": [
+      31,
+      35
+     ],
+     "method": "annotation:@GetMapping"
+    },
+    "handler": "src/main/java/org/springframework/samples/petclinic/system/CrashController.java#CrashController.triggerException",
+    "method": "GET",
+    "op": "action",
+    "parents": [],
+    "path": "/oups",
+    "scope": "collection",
+    "style": "view"
+   },
+   {
+    "action": null,
+    "auth": null,
+    "endpoint": "ep0003",
+    "entity": "Owner",
+    "entity_basis": "path-segment",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+     "lines": [
+      94,
+      130
+     ],
+     "method": "annotation:@GetMapping"
+    },
+    "handler": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java#OwnerController.processFindForm",
+    "method": "GET",
+    "op": "list",
+    "parents": [],
+    "path": "/owners",
+    "scope": "collection",
+    "style": "view"
+   },
+   {
+    "action": null,
+    "auth": null,
+    "endpoint": "ep0004",
+    "entity": "Owner",
+    "entity_basis": "path-segment",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+     "lines": [
+      89,
+      92
+     ],
+     "method": "annotation:@GetMapping"
+    },
+    "handler": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java#OwnerController.initFindForm",
+    "method": "GET",
+    "op": "search-form",
+    "parents": [],
+    "path": "/owners/find",
+    "scope": "collection",
+    "style": "view"
+   },
+   {
+    "action": null,
+    "auth": null,
+    "endpoint": "ep0005",
+    "entity": "Owner",
+    "entity_basis": "path-segment",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+     "lines": [
+      72,
+      75
+     ],
+     "method": "annotation:@GetMapping"
+    },
+    "handler": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java#OwnerController.initCreationForm",
+    "method": "GET",
+    "op": "create-form",
+    "parents": [],
+    "path": "/owners/new",
+    "scope": "collection",
+    "style": "view"
+   },
+   {
+    "action": null,
+    "auth": null,
+    "endpoint": "ep0006",
+    "entity": "Owner",
+    "entity_basis": "path-segment",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+     "lines": [
+      77,
+      87
+     ],
+     "method": "annotation:@PostMapping"
+    },
+    "handler": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java#OwnerController.processCreationForm",
+    "method": "POST",
+    "op": "create",
+    "parents": [],
+    "path": "/owners/new",
+    "scope": "collection",
+    "style": "view"
+   },
+   {
+    "action": null,
+    "auth": null,
+    "endpoint": "ep0007",
+    "entity": "Owner",
+    "entity_basis": "path-segment",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+     "lines": [
+      178,
+      186
+     ],
+     "method": "annotation:@GetMapping"
+    },
+    "handler": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java#OwnerController.showOwner",
+    "method": "GET",
+    "op": "read",
+    "parents": [],
+    "path": "/owners/{ownerId}",
+    "scope": "item",
+    "style": "view"
+   },
+   {
+    "action": null,
+    "auth": null,
+    "endpoint": "ep0008",
+    "entity": "Owner",
+    "entity_basis": "path-segment",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+     "lines": [
+      148,
+      151
+     ],
+     "method": "annotation:@GetMapping"
+    },
+    "handler": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java#OwnerController.initUpdateOwnerForm",
+    "method": "GET",
+    "op": "update-form",
+    "parents": [],
+    "path": "/owners/{ownerId}/edit",
+    "scope": "item",
+    "style": "view"
+   },
+   {
+    "action": null,
+    "auth": null,
+    "endpoint": "ep0009",
+    "entity": "Owner",
+    "entity_basis": "path-segment",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+     "lines": [
+      153,
+      171
+     ],
+     "method": "annotation:@PostMapping"
+    },
+    "handler": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java#OwnerController.processUpdateOwnerForm",
+    "method": "POST",
+    "op": "update",
+    "parents": [],
+    "path": "/owners/{ownerId}/edit",
+    "scope": "item",
+    "style": "view"
+   },
+   {
+    "action": null,
+    "auth": null,
+    "endpoint": "ep0010",
+    "entity": "Pet",
+    "entity_basis": "path-segment",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+     "lines": [
+      100,
+      105
+     ],
+     "method": "annotation:@GetMapping"
+    },
+    "handler": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java#PetController.initCreationForm",
+    "method": "GET",
+    "op": "create-form",
+    "parents": [
+     "Owner"
+    ],
+    "path": "/owners/{ownerId}/pets/new",
+    "scope": "collection",
+    "style": "view"
+   },
+   {
+    "action": null,
+    "auth": null,
+    "endpoint": "ep0011",
+    "entity": "Pet",
+    "entity_basis": "path-segment",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+     "lines": [
+      107,
+      137
+     ],
+     "method": "annotation:@PostMapping"
+    },
+    "handler": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java#PetController.processCreationForm",
+    "method": "POST",
+    "op": "create",
+    "parents": [
+     "Owner"
+    ],
+    "path": "/owners/{ownerId}/pets/new",
+    "scope": "collection",
+    "style": "view"
+   },
+   {
+    "action": null,
+    "auth": null,
+    "endpoint": "ep0012",
+    "entity": "Pet",
+    "entity_basis": "path-segment",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+     "lines": [
+      139,
+      142
+     ],
+     "method": "annotation:@GetMapping"
+    },
+    "handler": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java#PetController.initUpdateForm",
+    "method": "GET",
+    "op": "update-form",
+    "parents": [
+     "Owner"
+    ],
+    "path": "/owners/{ownerId}/pets/{petId}/edit",
+    "scope": "item",
+    "style": "view"
+   },
+   {
+    "action": null,
+    "auth": null,
+    "endpoint": "ep0013",
+    "entity": "Pet",
+    "entity_basis": "path-segment",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+     "lines": [
+      144,
+      179
+     ],
+     "method": "annotation:@PostMapping"
+    },
+    "handler": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java#PetController.processUpdateForm",
+    "method": "POST",
+    "op": "update",
+    "parents": [
+     "Owner"
+    ],
+    "path": "/owners/{ownerId}/pets/{petId}/edit",
+    "scope": "item",
+    "style": "view"
+   },
+   {
+    "action": null,
+    "auth": null,
+    "endpoint": "ep0014",
+    "entity": "Visit",
+    "entity_basis": "path-segment",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
+     "lines": [
+      90,
+      93
+     ],
+     "method": "annotation:@GetMapping"
+    },
+    "handler": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java#VisitController.initNewVisitForm",
+    "method": "GET",
+    "op": "create-form",
+    "parents": [
+     "Owner",
+     "Pet"
+    ],
+    "path": "/owners/{ownerId}/pets/{petId}/visits/new",
+    "scope": "collection",
+    "style": "view"
+   },
+   {
+    "action": null,
+    "auth": null,
+    "endpoint": "ep0015",
+    "entity": "Visit",
+    "entity_basis": "path-segment",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
+     "lines": [
+      97,
+      112
+     ],
+     "method": "annotation:@PostMapping"
+    },
+    "handler": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java#VisitController.processNewVisitForm",
+    "method": "POST",
+    "op": "create",
+    "parents": [
+     "Owner",
+     "Pet"
+    ],
+    "path": "/owners/{ownerId}/pets/{petId}/visits/new",
+    "scope": "collection",
+    "style": "view"
+   },
+   {
+    "action": null,
+    "auth": null,
+    "endpoint": "ep0016",
+    "entity": "Vet",
+    "entity_basis": "path-segment",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+     "lines": [
+      72,
+      79
+     ],
+     "method": "annotation:@GetMapping"
+    },
+    "handler": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java#VetController.showResourcesVetList",
+    "method": "GET",
+    "op": "list",
+    "parents": [],
+    "path": "/vets",
+    "scope": "collection",
+    "style": "json"
+   },
+   {
+    "action": null,
+    "auth": null,
+    "endpoint": "ep0017",
+    "entity": "Vet",
+    "entity_basis": "path-segment",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+     "lines": [
+      45,
+      54
+     ],
+     "method": "annotation:@GetMapping"
+    },
+    "handler": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java#VetController.showVetList",
+    "method": "GET",
+    "op": "list",
+    "parents": [],
+    "path": "/vets.html",
+    "scope": "collection",
+    "style": "view"
+   }
+  ],
+  "services": [
+   {
+    "bases": [
+     "JpaRepository<Owner, Integer>"
+    ],
+    "entity": "Owner",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java",
+     "lines": [
+      36,
+      62
+     ],
+     "method": "extends Spring Data repository"
+    },
+    "methods": [
+     "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java#OwnerRepository.findById",
+     "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java#OwnerRepository.findByLastNameStartingWith"
+    ],
+    "non_test_callers": 6,
+    "role": "repository",
+    "symbol": "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java#OwnerRepository"
+   },
+   {
+    "bases": [
+     "Formatter<PetType>"
+    ],
+    "entity": "PetType",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/PetTypeFormatter.java",
+     "lines": [
+      36,
+      62
+     ],
+     "method": "annotation:@Component"
+    },
+    "methods": [
+     "src/main/java/org/springframework/samples/petclinic/owner/PetTypeFormatter.java#PetTypeFormatter.parse",
+     "src/main/java/org/springframework/samples/petclinic/owner/PetTypeFormatter.java#PetTypeFormatter.print"
+    ],
+    "non_test_callers": 0,
+    "role": "component",
+    "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetTypeFormatter.java#PetTypeFormatter"
+   },
+   {
+    "bases": [
+     "JpaRepository<PetType, Integer>"
+    ],
+    "entity": "PetType",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/PetTypeRepository.java",
+     "lines": [
+      30,
+      39
+     ],
+     "method": "extends Spring Data repository"
+    },
+    "methods": [
+     "src/main/java/org/springframework/samples/petclinic/owner/PetTypeRepository.java#PetTypeRepository.findPetTypes"
+    ],
+    "non_test_callers": 2,
+    "role": "repository",
+    "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetTypeRepository.java#PetTypeRepository"
+   },
+   {
+    "bases": [
+     "Repository<Vet, Integer>"
+    ],
+    "entity": "Vet",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java",
+     "lines": [
+      38,
+      58
+     ],
+     "method": "extends Spring Data repository"
+    },
+    "methods": [
+     "src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java#VetRepository.findAll",
+     "src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java#VetRepository.findAll~2"
+    ],
+    "non_test_callers": 2,
+    "role": "repository",
+    "symbol": "src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java#VetRepository"
+   }
+  ],
+  "test_doubles": [],
+  "test_harness": {
+   "api_client": [
+    {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java",
+     "lines": [
+      29,
+      29
+     ],
+     "method": "source-pattern:api-test-client",
+     "note": "import org.springframework.test.web.servlet.MockMvc;"
+    },
+    {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/test/java/org/springframework/samples/petclinic/owner/PetControllerTests.java",
+     "lines": [
+      29,
+      29
+     ],
+     "method": "source-pattern:api-test-client",
+     "note": "import org.springframework.test.web.servlet.MockMvc;"
+    },
+    {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/test/java/org/springframework/samples/petclinic/owner/VisitControllerTests.java",
+     "lines": [
+      33,
+      33
+     ],
+     "method": "source-pattern:api-test-client",
+     "note": "import org.springframework.test.web.servlet.MockMvc;"
+    },
+    {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/test/java/org/springframework/samples/petclinic/system/CrashControllerIntegrationTests.java",
+     "lines": [
+      32,
+      32
+     ],
+     "method": "source-pattern:api-test-client",
+     "note": "import org.springframework.boot.resttestclient.TestRestTemplate;"
+    },
+    {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/test/java/org/springframework/samples/petclinic/system/WelcomeControllerTests.java",
+     "lines": [
+      24,
+      24
+     ],
+     "method": "source-pattern:api-test-client",
+     "note": "import org.springframework.test.web.servlet.MockMvc;"
+    },
+    {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/test/java/org/springframework/samples/petclinic/vet/VetControllerTests.java",
+     "lines": [
+      30,
+      30
+     ],
+     "method": "source-pattern:api-test-client",
+     "note": "import org.springframework.test.web.servlet.MockMvc;"
+    }
+   ],
+   "db_fixture": [],
+   "frameworks": [
+    "JUnit 5",
+    "Spring Boot Test",
+    "Testcontainers"
+   ]
+  },
+  "unmapped_operations": [
+   "ep0001",
+   "ep0002"
+  ],
+  "workflows": [
+   {
+    "entities_touched": [],
+    "entity": null,
+    "entry": "ep0001",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/system/WelcomeController.java",
+     "lines": [
+      25,
+      28
+     ],
+     "method": "annotation:@GetMapping"
+    },
+    "id": "wf:ep0001",
+    "method": "GET",
+    "name": "root (no entity)",
+    "path": "/",
+    "steps": []
+   },
+   {
+    "entities_touched": [],
+    "entity": null,
+    "entry": "ep0002",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/system/CrashController.java",
+     "lines": [
+      31,
+      35
+     ],
+     "method": "annotation:@GetMapping"
+    },
+    "id": "wf:ep0002",
+    "method": "GET",
+    "name": "oups (no entity)",
+    "path": "/oups",
+    "steps": []
+   },
+   {
+    "entities_touched": [
+     "Owner"
+    ],
+    "entity": "Owner",
+    "entry": "ep0003",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+     "lines": [
+      94,
+      130
+     ],
+     "method": "annotation:@GetMapping"
+    },
+    "id": "wf:ep0003",
+    "method": "GET",
+    "name": "list Owner",
+    "path": "/owners",
+    "steps": [
+     {
+      "confidence": "medium",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+       "lines": [
+        125,
+        125
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java#BaseEntity.getId"
+     },
+     {
+      "confidence": "medium",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+       "lines": [
+        98,
+        98
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/model/Person.java#Person.getLastName"
+     },
+     {
+      "confidence": "high",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+       "lines": [
+        129,
+        129
+       ],
+       "method": "callgraph:same-class"
+      },
+      "layer": "api",
+      "resolution": "same-class",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java#OwnerController.addPaginationModel"
+     },
+     {
+      "confidence": "high",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+       "lines": [
+        107,
+        107
+       ],
+       "method": "callgraph:same-class"
+      },
+      "layer": "api",
+      "resolution": "same-class",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java#OwnerController.findPaginatedForOwnersLastName"
+     },
+     {
+      "confidence": "medium",
+      "depth": 2,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+       "lines": [
+        145,
+        145
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-access",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java#OwnerRepository.findByLastNameStartingWith"
+     }
+    ]
+   },
+   {
+    "entities_touched": [
+     "Owner"
+    ],
+    "entity": "Owner",
+    "entry": "ep0006",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+     "lines": [
+      77,
+      87
+     ],
+     "method": "annotation:@PostMapping"
+    },
+    "id": "wf:ep0006",
+    "method": "POST",
+    "name": "create Owner",
+    "path": "/owners/new",
+    "steps": [
+     {
+      "confidence": "medium",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+       "lines": [
+        86,
+        86
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java#BaseEntity.getId"
+     }
+    ]
+   },
+   {
+    "entities_touched": [
+     "Owner"
+    ],
+    "entity": "Owner",
+    "entry": "ep0007",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+     "lines": [
+      178,
+      186
+     ],
+     "method": "annotation:@GetMapping"
+    },
+    "id": "wf:ep0007",
+    "method": "GET",
+    "name": "read Owner",
+    "path": "/owners/{ownerId}",
+    "steps": [
+     {
+      "confidence": "medium",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+       "lines": [
+        181,
+        181
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-access",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java#OwnerRepository.findById"
+     }
+    ]
+   },
+   {
+    "entities_touched": [
+     "Owner"
+    ],
+    "entity": "Owner",
+    "entry": "ep0009",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+     "lines": [
+      153,
+      171
+     ],
+     "method": "annotation:@PostMapping"
+    },
+    "id": "wf:ep0009",
+    "method": "POST",
+    "name": "update Owner",
+    "path": "/owners/{ownerId}/edit",
+    "steps": [
+     {
+      "confidence": "medium",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+       "lines": [
+        161,
+        161
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java#BaseEntity.getId"
+     },
+     {
+      "confidence": "medium",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+       "lines": [
+        167,
+        167
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java#BaseEntity.setId"
+     }
+    ]
+   },
+   {
+    "entities_touched": [
+     "Owner",
+     "Pet"
+    ],
+    "entity": "Pet",
+    "entry": "ep0011",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+     "lines": [
+      107,
+      137
+     ],
+     "method": "annotation:@PostMapping"
+    },
+    "id": "wf:ep0011",
+    "method": "POST",
+    "name": "create Pet",
+    "path": "/owners/{ownerId}/pets/new",
+    "steps": [
+     {
+      "confidence": "medium",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+       "lines": [
+        111,
+        111
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java#BaseEntity.isNew"
+     },
+     {
+      "confidence": "medium",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+       "lines": [
+        111,
+        111
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/model/NamedEntity.java#NamedEntity.getName"
+     },
+     {
+      "confidence": "medium",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+       "lines": [
+        125,
+        125
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java#Owner.addPet"
+     },
+     {
+      "confidence": "medium",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+       "lines": [
+        111,
+        111
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java#Owner.getPet"
+     },
+     {
+      "confidence": "medium",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+       "lines": [
+        116,
+        116
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java#Pet.getBirthDate"
+     },
+     {
+      "confidence": "high",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+       "lines": [
+        129,
+        129
+       ],
+       "method": "callgraph:same-class"
+      },
+      "layer": "api",
+      "resolution": "same-class",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java#PetController.isDuplicatePetNameViolation"
+     },
+     {
+      "confidence": "medium",
+      "depth": 2,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+       "lines": [
+        108,
+        108
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java#BaseEntity.getId"
+     },
+     {
+      "confidence": "high",
+      "depth": 2,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+       "lines": [
+        104,
+        112
+       ],
+       "method": "callgraph:same-class"
+      },
+      "layer": "data-model",
+      "resolution": "same-class",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java#Owner.getPets"
+     }
+    ]
+   },
+   {
+    "entities_touched": [
+     "Owner",
+     "Pet"
+    ],
+    "entity": "Pet",
+    "entry": "ep0013",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+     "lines": [
+      144,
+      179
+     ],
+     "method": "annotation:@PostMapping"
+    },
+    "id": "wf:ep0013",
+    "method": "POST",
+    "name": "update Pet",
+    "path": "/owners/{ownerId}/pets/{petId}/edit",
+    "steps": [
+     {
+      "confidence": "medium",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+       "lines": [
+        153,
+        153
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java#BaseEntity.getId"
+     },
+     {
+      "confidence": "medium",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+       "lines": [
+        148,
+        148
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/model/NamedEntity.java#NamedEntity.getName"
+     },
+     {
+      "confidence": "medium",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+       "lines": [
+        152,
+        152
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java#Owner.getPet"
+     },
+     {
+      "confidence": "medium",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+       "lines": [
+        159,
+        159
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java#Pet.getBirthDate"
+     },
+     {
+      "confidence": "high",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+       "lines": [
+        171,
+        171
+       ],
+       "method": "callgraph:same-class"
+      },
+      "layer": "api",
+      "resolution": "same-class",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java#PetController.isDuplicatePetNameViolation"
+     },
+     {
+      "confidence": "high",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+       "lines": [
+        168,
+        168
+       ],
+       "method": "callgraph:same-class"
+      },
+      "layer": "api",
+      "resolution": "same-class",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java#PetController.updatePetDetails"
+     },
+     {
+      "confidence": "medium",
+      "depth": 2,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+       "lines": [
+        192,
+        192
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/model/NamedEntity.java#NamedEntity.setName"
+     },
+     {
+      "confidence": "medium",
+      "depth": 2,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+       "lines": [
+        197,
+        197
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java#Owner.addPet"
+     },
+     {
+      "confidence": "medium",
+      "depth": 2,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+       "lines": [
+        194,
+        194
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java#Pet.getType"
+     },
+     {
+      "confidence": "medium",
+      "depth": 2,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+       "lines": [
+        193,
+        193
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java#Pet.setBirthDate"
+     },
+     {
+      "confidence": "medium",
+      "depth": 2,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+       "lines": [
+        194,
+        194
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java#Pet.setType"
+     },
+     {
+      "confidence": "medium",
+      "depth": 3,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+       "lines": [
+        108,
+        108
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java#BaseEntity.isNew"
+     },
+     {
+      "confidence": "high",
+      "depth": 3,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+       "lines": [
+        104,
+        112
+       ],
+       "method": "callgraph:same-class"
+      },
+      "layer": "data-model",
+      "resolution": "same-class",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java#Owner.getPets"
+     }
+    ]
+   },
+   {
+    "entities_touched": [
+     "Owner",
+     "Pet",
+     "Visit"
+    ],
+    "entity": "Visit",
+    "entry": "ep0015",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
+     "lines": [
+      97,
+      112
+     ],
+     "method": "annotation:@PostMapping"
+    },
+    "id": "wf:ep0015",
+    "method": "POST",
+    "name": "create Visit",
+    "path": "/owners/{ownerId}/pets/{petId}/visits/new",
+    "steps": [
+     {
+      "confidence": "medium",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
+       "lines": [
+        108,
+        108
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java#Owner.addVisit"
+     },
+     {
+      "confidence": "medium",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
+       "lines": [
+        100,
+        100
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Visit.java#Visit.getDate"
+     },
+     {
+      "confidence": "medium",
+      "depth": 2,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+       "lines": [
+        181,
+        181
+       ],
+       "method": "callgraph:same-class-overload"
+      },
+      "layer": "data-model",
+      "resolution": "same-class-overload",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java#Owner.getPet"
+     },
+     {
+      "confidence": "medium",
+      "depth": 2,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+       "lines": [
+        185,
+        185
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-model",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java#Pet.addVisit"
+     },
+     {
+      "confidence": "high",
+      "depth": 3,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+       "lines": [
+        82,
+        82
+       ],
+       "method": "callgraph:same-class"
+      },
+      "layer": "data-model",
+      "resolution": "same-class",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java#Pet.getVisits"
+     }
+    ]
+   },
+   {
+    "entities_touched": [
+     "Vet"
+    ],
+    "entity": "Vet",
+    "entry": "ep0016",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+     "lines": [
+      72,
+      79
+     ],
+     "method": "annotation:@GetMapping"
+    },
+    "id": "wf:ep0016",
+    "method": "GET",
+    "name": "list Vet",
+    "path": "/vets",
+    "steps": [
+     {
+      "confidence": "medium",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+       "lines": [
+        77,
+        77
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-access",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java#VetRepository.findAll"
+     },
+     {
+      "confidence": "high",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+       "lines": [
+        76,
+        76
+       ],
+       "method": "callgraph:constructor"
+      },
+      "layer": "unclassified",
+      "resolution": "constructor",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/vet/Vets.java#Vets"
+     },
+     {
+      "confidence": "medium",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+       "lines": [
+        77,
+        77
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "unclassified",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/vet/Vets.java#Vets.getVetList"
+     }
+    ]
+   },
+   {
+    "entities_touched": [
+     "Vet"
+    ],
+    "entity": "Vet",
+    "entry": "ep0017",
+    "evidence": {
+     "basis": "observed",
+     "confidence": "high",
+     "file": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+     "lines": [
+      45,
+      54
+     ],
+     "method": "annotation:@GetMapping"
+    },
+    "id": "wf:ep0017",
+    "method": "GET",
+    "name": "list Vet",
+    "path": "/vets.html",
+    "steps": [
+     {
+      "confidence": "high",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+       "lines": [
+        53,
+        53
+       ],
+       "method": "callgraph:same-class"
+      },
+      "layer": "api",
+      "resolution": "same-class",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java#VetController.addPaginationModel"
+     },
+     {
+      "confidence": "high",
+      "depth": 1,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "high",
+       "file": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+       "lines": [
+        48,
+        48
+       ],
+       "method": "callgraph:same-class"
+      },
+      "layer": "api",
+      "resolution": "same-class",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java#VetController.findPaginated"
+     },
+     {
+      "confidence": "medium",
+      "depth": 2,
+      "evidence": {
+       "basis": "inferred",
+       "confidence": "medium",
+       "file": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+       "lines": [
+        69,
+        69
+       ],
+       "method": "callgraph:declared-type"
+      },
+      "layer": "data-access",
+      "resolution": "declared-type",
+      "symbol": "src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java#VetRepository.findAll"
+     }
+    ]
+   }
+  ]
+ },
+ "manifest_sha256": "0c1915a66a7cd8c2eb2d0de3b3b08fc8dd1cc78721f6d0d1eb0d6a107deff66c",
+ "schema": "forgebench.domain-model",
+ "schema_version": "1.0.0",
+ "snapshot_id": "d6680ecbe33c64b6b7c889920e1622137d4989a27a916bb8802240f0ff2eb790"
+}
