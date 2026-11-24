@@ -1,0 +1,277 @@
+{
+ "commands": {
+  "apply_reference": "git apply reference.patch",
+  "apply_tests": "git apply tests.patch",
+  "container": "docker run --rm --network none -v <tree>:/work -v <out>:/out  forgebench-env-petclinic:a3b7b46f25f9 bash -c '<command>'",
+  "feature_tests": "mkdir -p /out/junit && cd /work && chmod +x mvnw && ./mvnw -B -ntp -o -Djacoco.skip=true -Dmaven.gitcommitid.skip=true -Dtest=VetCsvExportFeatureTests -Dsurefire.failIfNoSpecifiedTests=false test; ec=$?; cp target/surefire-reports/TEST-*.xml /out/junit/ 2>/dev/null; exit $ec",
+  "full_suite": "mkdir -p /out/junit && cd /work && chmod +x mvnw && ./mvnw -B -ntp -o -Djacoco.skip=true -Dmaven.gitcommitid.skip=true -Dtest='!MySqlIntegrationTests,!PostgresIntegrationTests' -Dsurefire.failIfNoSpecifiedTests=false test; ec=$?; cp target/surefire-reports/TEST-*.xml /out/junit/ 2>/dev/null; exit $ec",
+  "lint": null,
+  "setup": [
+   "git clone <repository.url> repo",
+   "git -C repo checkout --detach 500158f732419217507c7656904b8e6aa1bcc0d6",
+   "docker build -f environment/Dockerfile -t forgebench-env-petclinic:a3b7b46f25f9 <context: the starting commit's tree without .git and target/ (dependencies resolved by running the build once)>"
+  ]
+ },
+ "engine": {
+  "adapter": "spring-mvc-jpa",
+  "name": "forgebench-tasks",
+  "version": "0.1.0"
+ },
+ "environment": "environment/environment.json",
+ "failed_checks": [],
+ "feature": {
+  "entity": "Vet",
+  "family": "export",
+  "id": "F-919c01ccc4",
+  "name": "Export Vets as CSV",
+  "pattern": "csv-export"
+ },
+ "reference": {
+  "assumptions": [
+   "the 'vets' cache is cleared around each test, because GET /vets caches the list"
+  ],
+  "edits": [
+   {
+    "anchor": "import java.util.List;\n",
+    "count": 1,
+    "note": "",
+    "op": "replace",
+    "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+    "regex": false,
+    "within": null
+   },
+   {
+    "anchor": "import org.springframework.stereotype.Controller;\n",
+    "count": 1,
+    "note": "",
+    "op": "insert_before",
+    "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+    "regex": false,
+    "within": null
+   },
+   {
+    "anchor": null,
+    "count": 1,
+    "note": "reads through the same cached VetRepository.findAll() as GET /vets",
+    "op": "append_before_last_brace",
+    "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+    "regex": false,
+    "within": null
+   }
+  ],
+  "files": [
+   "src/main/java/org/springframework/samples/petclinic/vet/VetController.java"
+  ],
+  "patch": "reference.patch",
+  "sha256": "6bcb1b386631b90cc264ab41c72652c71e676672c8a3c145821ac618a75e5fc8"
+ },
+ "repository": {
+  "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
+  "phase2_manifest_sha256": "0c1915a66a7cd8c2eb2d0de3b3b08fc8dd1cc78721f6d0d1eb0d6a107deff66c",
+  "phase3_features_sha256": "b7ba57151fa0657195e1884db7124643ef40fc616cd5bac3afc507989fd12045",
+  "snapshot_id": "d6680ecbe33c64b6b7c889920e1622137d4989a27a916bb8802240f0ff2eb790",
+  "url": "https://github.com/spring-projects/spring-petclinic.git"
+ },
+ "schema": "forgebench.task",
+ "schema_version": "1.0.0",
+ "spec": {
+  "acceptance_criteria": [
+   {
+    "given": "the 6 seeded Vets",
+    "id": "AC1",
+    "source": "phase3:AC1",
+    "then": "200, text/csv, the header row and one row per Vet in id order",
+    "when": "GET /vets/export"
+   },
+   {
+    "given": "Vets whose names contain only a comma, only a double quote, both, only a line feed, or only a carriage return",
+    "id": "AC2",
+    "source": "phase3:AC3",
+    "then": "each such field is enclosed in double quotes with inner quotes doubled",
+    "when": "GET /vets/export"
+   },
+   {
+    "given": "a Vet added after the list was last read",
+    "id": "AC3",
+    "source": "adapter",
+    "then": "it appears as the last row",
+    "when": "GET /vets/export"
+   }
+  ],
+  "decisions": [
+   {
+    "basis": "phase3 column set",
+    "choice": "id,firstName,lastName",
+    "topic": "columns"
+   },
+   {
+    "basis": "adapter: the repository's findAll has no defined order",
+    "choice": "id ascending",
+    "topic": "row order"
+   },
+   {
+    "basis": "the application has no authentication; phase3 AC2 is not applicable",
+    "choice": "all Vets",
+    "topic": "visibility"
+   }
+  ],
+  "edge_cases": [
+   "Commas, quotes and line breaks in names are quoted.",
+   "Vets without specialties are exported like any other.",
+   "The export reads through the same repository method (and cache) as GET /vets."
+  ],
+  "interface": {
+   "method": "GET",
+   "path": "/vets/export",
+   "response": "200 text/csv with Content-Disposition: attachment; filename=\"vets.csv\""
+  },
+  "non_functional": [
+   "Reuse the existing VetRepository; no new dependencies.",
+   "No new dependencies and no schema or seed-data changes.",
+   "Follow the existing controller conventions (Spring MVC @Controller methods returning view names or redirects, Spring Data repositories, RedirectAttributes flash messages).",
+   "Code must pass the build's spring-javaformat and checkstyle checks.",
+   "All existing tests must keep passing."
+  ],
+  "out_of_scope": [
+   "Specialties or other columns.",
+   "Paging the export.",
+   "A download link in the HTML pages.",
+   "Access control (the application has none; Phase 3's AC2 about hidden rows does not apply)."
+  ],
+  "preserve": [
+   "GET /vets and GET /vets.html behave exactly as before.",
+   "All existing tests pass unchanged."
+  ],
+  "problem_statement": "Users who need Vets in a spreadsheet have to copy them out of the JSON API by hand. Add a CSV download of the vet list.",
+  "requirements": [
+   "`GET /vets/export` returns content type `text/csv` and header `Content-Disposition: attachment; filename=\"vets.csv\"`.",
+   "The first line is exactly `id,firstName,lastName`; every line ends with CRLF.",
+   "There is one row per Vet returned by the existing vet list (GET /vets), ordered by id ascending.",
+   "Values containing commas, double quotes, CR or LF are enclosed in double quotes with inner quotes doubled (RFC 4180); other values are written as-is."
+  ],
+  "source_feature": {
+   "entity": "Vet",
+   "family": "export",
+   "id": "F-919c01ccc4",
+   "name": "Export Vets as CSV",
+   "pattern": "csv-export",
+   "phase3_acceptance": [
+    "AC1",
+    "AC2",
+    "AC3"
+   ],
+   "phase3_open_choices": []
+  },
+  "title": "Export Vets as CSV"
+ },
+ "spec_file": "spec.md",
+ "task_id": "petclinic__F-919c01ccc4__csv-export",
+ "tests": {
+  "acceptance_map": {
+   "AC1": [
+    "exportsHeaderAndOneRowPerVetInIdOrder"
+   ],
+   "AC2": [
+    "quotesCommasQuotesAndLineBreaks"
+   ],
+   "AC3": [
+    "exportIncludesNewlyAddedVets"
+   ]
+  },
+  "fail_to_pass": [
+   "exportIncludesNewlyAddedVets",
+   "exportsHeaderAndOneRowPerVetInIdOrder",
+   "quotesCommasQuotesAndLineBreaks"
+  ],
+  "files": [
+   "src/test/java/org/springframework/samples/petclinic/vet/VetCsvExportFeatureTests.java"
+  ],
+  "framework": "junit5 (maven-surefire)",
+  "justified_base_passes": {},
+  "kinds": {
+   "exportIncludesNewlyAddedVets": [
+    "edge",
+    "integration"
+   ],
+   "exportsHeaderAndOneRowPerVetInIdOrder": [
+    "feature",
+    "integration",
+    "api"
+   ],
+   "quotesCommasQuotesAndLineBreaks": [
+    "edge",
+    "negative"
+   ]
+  },
+  "pass_to_pass_count": 77,
+  "pass_to_pass_file": "validation/pass_to_pass.json",
+  "patch": "tests.patch",
+  "selection": [
+   "VetCsvExportFeatureTests"
+  ],
+  "sha256": "2771cac048aa501435010a225694c903b84a86c8933a8daf855e3fc25015ce01"
+ },
+ "validation": {
+  "checks": [
+   {
+    "id": "spec-unambiguous",
+    "passed": true
+   },
+   {
+    "id": "start-reproducible",
+    "passed": true
+   },
+   {
+    "id": "base-suite-green",
+    "passed": true
+   },
+   {
+    "id": "reference-passes",
+    "passed": true
+   },
+   {
+    "id": "no-regressions",
+    "passed": true
+   },
+   {
+    "id": "fail-to-pass",
+    "passed": true
+   },
+   {
+    "id": "deterministic",
+    "passed": true
+   },
+   {
+    "id": "conventions",
+    "passed": true
+   },
+   {
+    "id": "patch-scope",
+    "passed": true
+   },
+   {
+    "id": "detects-defects",
+    "passed": true
+   }
+  ],
+  "mutants": "validation/mutants.json",
+  "mutation": {
+   "equivalent": 0,
+   "generated": 22,
+   "invalid": 1,
+   "killed": 15,
+   "not_selected": 6,
+   "operator_mutants": 18,
+   "pending": 0,
+   "score": 1.0,
+   "semantic_defects": 4,
+   "semantic_killed": 4,
+   "semantic_valid": 4,
+   "survived": 0,
+   "timeouts_counted_as_killed": 0
+  },
+  "report": "validation/report.json",
+  "report_md": "validation/report.md"
+ },
+ "verdict": "accepted"
+}

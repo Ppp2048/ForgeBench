@@ -1,0 +1,306 @@
+{
+ "commands": {
+  "apply_reference": "git apply reference.patch",
+  "apply_tests": "git apply tests.patch",
+  "container": "docker run --rm --network none -v <tree>:/work -v <out>:/out -e PYTHONPATH=/work/backend -e FASTAPI_ENV=development -e DATABASE_URL=postgresql://postgres:forgebench@db:5432/app forgebench-env-fastapi-template:517ceaca6dc1 bash -c '<command>'",
+  "feature_tests": "set -o pipefail; mkdir -p /out/junit && cd /work/backend && bash scripts/prestart.sh >/out/prestart.log 2>&1 && python -m pytest -p no:cacheprovider -q -o junit_family=xunit1 --junitxml=/out/junit/pytest.xml tests/api/routes/test_user_items.py",
+  "full_suite": "set -o pipefail; mkdir -p /out/junit && cd /work/backend && bash scripts/prestart.sh >/out/prestart.log 2>&1 && python -m pytest -p no:cacheprovider -q -o junit_family=xunit1 --junitxml=/out/junit/pytest.xml tests/",
+  "lint": "cd /work/backend && ruff check --no-cache app/api/routes/users.py tests/api/routes/test_user_items.py && ruff format --no-cache --check app/api/routes/users.py tests/api/routes/test_user_items.py",
+  "setup": [
+   "git clone <repository.url> repo",
+   "git -C repo checkout --detach 77e550a73bb49dd2967622c5ed11bf7a49603c93",
+   "docker build -f environment/Dockerfile -t forgebench-env-fastapi-template:517ceaca6dc1 <context: the lockfile and pyproject.toml files of the starting commit: uv.lock, pyproject.toml, backend/pyproject.toml>"
+  ]
+ },
+ "engine": {
+  "adapter": "fastapi-sqlmodel",
+  "name": "forgebench-tasks",
+  "version": "0.1.0"
+ },
+ "environment": "environment/environment.json",
+ "failed_checks": [],
+ "feature": {
+  "entity": "Item",
+  "family": "relation-navigation",
+  "id": "F-2deaf64935",
+  "name": "List a User's Items",
+  "pattern": "child-collection"
+ },
+ "reference": {
+  "assumptions": [],
+  "edits": [
+   {
+    "anchor": "    Item,\n",
+    "count": 1,
+    "note": "import the list models",
+    "op": "insert_after",
+    "path": "backend/app/api/routes/users.py",
+    "regex": false,
+    "within": null
+   },
+   {
+    "anchor": "(?s)\\ndef read_user_by_id\\(.*?\\n    return user\\n",
+    "count": 1,
+    "note": "new handler next to read_user_by_id, sharing its visibility rule",
+    "op": "insert_after",
+    "path": "backend/app/api/routes/users.py",
+    "regex": true,
+    "within": null
+   }
+  ],
+  "files": [
+   "backend/app/api/routes/users.py"
+  ],
+  "patch": "reference.patch",
+  "sha256": "e97373b9fce909c87ddebb436ebc3a3bb4cc0955e21202811562a774719ccf39"
+ },
+ "repository": {
+  "commit": "77e550a73bb49dd2967622c5ed11bf7a49603c93",
+  "phase2_manifest_sha256": "8020a11faf24b61a79e3585ce54bd0b933573f51f88af0859ee59720dc1be7ca",
+  "phase3_features_sha256": "15ef52c64b72fda0e050324794c9178935ba2f2ef56b605761df7dd8ebb48483",
+  "snapshot_id": "28b253c68ca32c13897ab04beab45c27edffe186ca63eb2a4a245870215f9d17",
+  "url": "https://github.com/fastapi/full-stack-fastapi-template.git"
+ },
+ "schema": "forgebench.task",
+ "schema_version": "1.0.0",
+ "spec": {
+  "acceptance_criteria": [
+   {
+    "given": "a User with two Items and another User with one",
+    "id": "AC1",
+    "source": "phase3:AC1",
+    "then": "exactly the first User's two Items are returned, newest first, count 2",
+    "when": "a superuser calls GET /api/v1/users/{user_id}/items"
+   },
+   {
+    "given": "an unknown User id",
+    "id": "AC2",
+    "source": "phase3:AC2",
+    "then": "404 with detail \"User not found\"",
+    "when": "a superuser calls GET /api/v1/users/{user_id}/items"
+   },
+   {
+    "given": "a User without Items",
+    "id": "AC3",
+    "source": "phase3:AC3",
+    "then": "200 with data [] and count 0",
+    "when": "GET /api/v1/users/{user_id}/items"
+   },
+   {
+    "given": "a regular user",
+    "id": "AC4",
+    "source": "adapter",
+    "then": "200 with their Items",
+    "when": "they list their own Items"
+   },
+   {
+    "given": "a regular user",
+    "id": "AC5",
+    "source": "adapter",
+    "then": "403 with detail \"The user doesn't have enough privileges\"",
+    "when": "they list another User's Items"
+   },
+   {
+    "given": "a User with three Items",
+    "id": "AC6",
+    "source": "adapter",
+    "then": "pages hold 2 and 1 Items in newest-first order and count is 3 on both",
+    "when": "skip=0&limit=2 then skip=2&limit=2"
+   }
+  ],
+  "decisions": [
+   {
+    "basis": "phase3 rule",
+    "choice": "same rule and messages as GET /api/v1/users/{user_id}",
+    "topic": "visibility"
+   },
+   {
+    "basis": "adapter: reuse the existing list convention",
+    "choice": "skip/limit with count, newest first, like GET /api/v1/items/",
+    "topic": "paging"
+   }
+  ],
+  "edge_cases": [
+   "Unknown user id (superuser) → 404; unknown id (regular user) → 403, matching GET /users/{user_id}.",
+   "A User with no Items → empty page, not 404.",
+   "A malformed id → 422 from FastAPI's UUID validation."
+  ],
+  "interface": {
+   "method": "GET",
+   "path": "/api/v1/users/{user_id}/items",
+   "query": {
+    "limit": "int, default 100",
+    "skip": "int, default 0"
+   },
+   "response": "{\"data\": [Item], \"count\": <int>} — the same shape as GET /api/v1/items/"
+  },
+  "non_functional": [
+   "Items are selected by owner in the database query.",
+   "No new third-party dependencies and no database schema migration.",
+   "Follow the existing route conventions (FastAPI APIRouter handlers using SessionDep/CurrentUser, HTTPException with a `detail` message for errors).",
+   "Code must pass the repository's ruff lint and ruff format configuration.",
+   "All existing tests must keep passing."
+  ],
+  "out_of_scope": [
+   "Creating, updating or deleting Items through this path.",
+   "Filtering or sorting options.",
+   "Frontend changes."
+  ],
+  "preserve": [
+   "GET /api/v1/users/{user_id} and every other users/items endpoint behave exactly as before.",
+   "All existing tests pass unchanged."
+  ],
+  "problem_statement": "There is no way to see the Items that belong to a given User; /api/v1/items/ only lists them without that scope. Add `GET /api/v1/users/{user_id}/items` returning the Items owned by one User.",
+  "requirements": [
+   "`GET /api/v1/users/{user_id}/items` returns the Items whose owner is the User `user_id`, newest `created_at` first.",
+   "`count` is the total number of that User's Items; `skip` and `limit` page through them (defaults 0 and 100).",
+   "A user may always list their own Items.",
+   "A non-superuser asking for another User's Items gets 403 with detail \"The user doesn't have enough privileges\" (the same rule and message as GET /api/v1/users/{user_id}).",
+   "A superuser asking for a User id that does not exist gets 404 with detail \"User not found\"."
+  ],
+  "source_feature": {
+   "entity": "Item",
+   "family": "relation-navigation",
+   "id": "F-2deaf64935",
+   "name": "List a User's Items",
+   "pattern": "child-collection",
+   "phase3_acceptance": [
+    "AC1",
+    "AC2",
+    "AC3"
+   ],
+   "phase3_open_choices": []
+  },
+  "title": "List a User's Items"
+ },
+ "spec_file": "spec.md",
+ "task_id": "fastapi-template__F-2deaf64935__child-collection",
+ "tests": {
+  "acceptance_map": {
+   "AC1": [
+    "test_superuser_lists_exactly_the_users_items"
+   ],
+   "AC2": [
+    "test_unknown_user_is_not_found"
+   ],
+   "AC3": [
+    "test_user_without_items_has_empty_collection"
+   ],
+   "AC4": [
+    "test_user_reads_own_items"
+   ],
+   "AC5": [
+    "test_user_cannot_read_another_users_items"
+   ],
+   "AC6": [
+    "test_user_items_paging_and_count"
+   ]
+  },
+  "fail_to_pass": [
+   "test_superuser_lists_exactly_the_users_items",
+   "test_unknown_user_is_not_found",
+   "test_user_cannot_read_another_users_items",
+   "test_user_items_paging_and_count",
+   "test_user_reads_own_items",
+   "test_user_without_items_has_empty_collection"
+  ],
+  "files": [
+   "backend/tests/api/routes/test_user_items.py"
+  ],
+  "framework": "pytest",
+  "justified_base_passes": {},
+  "kinds": {
+   "test_superuser_lists_exactly_the_users_items": [
+    "feature",
+    "api"
+   ],
+   "test_unknown_user_is_not_found": [
+    "negative",
+    "api"
+   ],
+   "test_user_cannot_read_another_users_items": [
+    "negative"
+   ],
+   "test_user_items_paging_and_count": [
+    "edge",
+    "feature"
+   ],
+   "test_user_reads_own_items": [
+    "feature"
+   ],
+   "test_user_without_items_has_empty_collection": [
+    "edge"
+   ]
+  },
+  "pass_to_pass_count": 58,
+  "pass_to_pass_file": "validation/pass_to_pass.json",
+  "patch": "tests.patch",
+  "selection": [
+   "tests/api/routes/test_user_items.py"
+  ],
+  "sha256": "44af4d206b527a16ad6eb130c997cc99388ee0d3561ec1b4587c44abf5d4723a"
+ },
+ "validation": {
+  "checks": [
+   {
+    "id": "spec-unambiguous",
+    "passed": true
+   },
+   {
+    "id": "start-reproducible",
+    "passed": true
+   },
+   {
+    "id": "base-suite-green",
+    "passed": true
+   },
+   {
+    "id": "reference-passes",
+    "passed": true
+   },
+   {
+    "id": "no-regressions",
+    "passed": true
+   },
+   {
+    "id": "fail-to-pass",
+    "passed": true
+   },
+   {
+    "id": "deterministic",
+    "passed": true
+   },
+   {
+    "id": "conventions",
+    "passed": true
+   },
+   {
+    "id": "patch-scope",
+    "passed": true
+   },
+   {
+    "id": "detects-defects",
+    "passed": true
+   }
+  ],
+  "mutants": "validation/mutants.json",
+  "mutation": {
+   "equivalent": 0,
+   "generated": 23,
+   "invalid": 0,
+   "killed": 15,
+   "not_selected": 7,
+   "operator_mutants": 20,
+   "pending": 0,
+   "score": 0.9375,
+   "semantic_defects": 3,
+   "semantic_killed": 3,
+   "semantic_valid": 3,
+   "survived": 1,
+   "timeouts_counted_as_killed": 0
+  },
+  "report": "validation/report.json",
+  "report_md": "validation/report.md"
+ },
+ "verdict": "accepted"
+}

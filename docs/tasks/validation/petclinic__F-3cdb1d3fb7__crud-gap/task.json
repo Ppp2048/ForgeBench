@@ -1,0 +1,270 @@
+{
+ "commands": {
+  "apply_reference": "git apply reference.patch",
+  "apply_tests": "git apply tests.patch",
+  "container": "docker run --rm --network none -v <tree>:/work -v <out>:/out  forgebench-env-petclinic:a3b7b46f25f9 bash -c '<command>'",
+  "feature_tests": "mkdir -p /out/junit && cd /work && chmod +x mvnw && ./mvnw -B -ntp -o -Djacoco.skip=true -Dmaven.gitcommitid.skip=true -Dtest=OwnerDeleteFeatureTests -Dsurefire.failIfNoSpecifiedTests=false test; ec=$?; cp target/surefire-reports/TEST-*.xml /out/junit/ 2>/dev/null; exit $ec",
+  "full_suite": "mkdir -p /out/junit && cd /work && chmod +x mvnw && ./mvnw -B -ntp -o -Djacoco.skip=true -Dmaven.gitcommitid.skip=true -Dtest='!MySqlIntegrationTests,!PostgresIntegrationTests' -Dsurefire.failIfNoSpecifiedTests=false test; ec=$?; cp target/surefire-reports/TEST-*.xml /out/junit/ 2>/dev/null; exit $ec",
+  "lint": null,
+  "setup": [
+   "git clone <repository.url> repo",
+   "git -C repo checkout --detach 500158f732419217507c7656904b8e6aa1bcc0d6",
+   "docker build -f environment/Dockerfile -t forgebench-env-petclinic:a3b7b46f25f9 <context: the starting commit's tree without .git and target/ (dependencies resolved by running the build once)>"
+  ]
+ },
+ "engine": {
+  "adapter": "spring-mvc-jpa",
+  "name": "forgebench-tasks",
+  "version": "0.1.0"
+ },
+ "environment": "environment/environment.json",
+ "failed_checks": [],
+ "feature": {
+  "entity": "Owner",
+  "family": "crud:delete",
+  "id": "F-3cdb1d3fb7",
+  "name": "Delete Owner via a page",
+  "pattern": "crud-gap"
+ },
+ "reference": {
+  "assumptions": [
+   "H2 seed data from src/main/resources/db/h2/data.sql is loaded for @SpringBootTest"
+  ],
+  "edits": [
+   {
+    "anchor": null,
+    "count": 1,
+    "note": "new handler; the owner comes from the existing @ModelAttribute findOwner, so unknown ids fail exactly like the other owner pages",
+    "op": "append_before_last_brace",
+    "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+    "regex": false,
+    "within": null
+   }
+  ],
+  "files": [
+   "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java"
+  ],
+  "patch": "reference.patch",
+  "sha256": "dfdd94255a006849c6628f27cff51763ba24057cb1275b997804c43b37d69943"
+ },
+ "repository": {
+  "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
+  "phase2_manifest_sha256": "0c1915a66a7cd8c2eb2d0de3b3b08fc8dd1cc78721f6d0d1eb0d6a107deff66c",
+  "phase3_features_sha256": "b7ba57151fa0657195e1884db7124643ef40fc616cd5bac3afc507989fd12045",
+  "snapshot_id": "d6680ecbe33c64b6b7c889920e1622137d4989a27a916bb8802240f0ff2eb790",
+  "url": "https://github.com/spring-projects/spring-petclinic.git"
+ },
+ "schema": "forgebench.task",
+ "schema_version": "1.0.0",
+ "spec": {
+  "acceptance_criteria": [
+   {
+    "given": "seeded Owner 6 (Jean Coleman) with Pets 7, 8 and their Visits",
+    "id": "AC1",
+    "source": "phase3:AC1",
+    "then": "redirect to /owners with flash message 'Owner Deleted'; the Owner, Pets and Visits are gone and GET /owners/6 now fails with 'Owner not found'",
+    "when": "POST /owners/6/delete"
+   },
+   {
+    "given": "a non-existent Owner id 9999",
+    "id": "AC2",
+    "source": "phase3:AC2 (refined: the repository reports unknown owners by exception, not by a 404 page)",
+    "then": "the request fails with the existing 'Owner not found' error and the number of Owners is unchanged",
+    "when": "POST /owners/9999/delete"
+   },
+   {
+    "given": "several Owners",
+    "id": "AC3",
+    "source": "adapter",
+    "then": "exactly one fewer Owner exists and the others remain",
+    "when": "one is deleted"
+   }
+  ],
+  "decisions": [
+   {
+    "basis": "repository convention (OwnerController.findOwner); Phase 3 suggested 404, which the repository uses nowhere",
+    "choice": "same failure as the other owner pages (IllegalArgumentException 'Owner not found')",
+    "topic": "unknown owner"
+   },
+   {
+    "basis": "phase3 risk: 'deletion must cascade or be refused'; the JPA mappings already cascade ALL",
+    "choice": "cascade delete of Pets and Visits",
+    "topic": "dependents"
+   },
+   {
+    "basis": "adapter: mirrors create/update",
+    "choice": "redirect to /owners with flash 'Owner Deleted'",
+    "topic": "after delete"
+   }
+  ],
+  "edge_cases": [
+   "Owner with Pets that have Visits: everything is removed (JPA cascade).",
+   "Unknown id: error, no change.",
+   "GET on the delete path is not supported (POST only)."
+  ],
+  "interface": {
+   "method": "POST",
+   "path": "/owners/{ownerId}/delete",
+   "success": "302 redirect to /owners with flash message \"Owner Deleted\""
+  },
+  "non_functional": [
+   "Use the inherited Spring Data `delete` of OwnerRepository; no new repository method is needed.",
+   "No new dependencies and no schema or seed-data changes.",
+   "Follow the existing controller conventions (Spring MVC @Controller methods returning view names or redirects, Spring Data repositories, RedirectAttributes flash messages).",
+   "Code must pass the build's spring-javaformat and checkstyle checks.",
+   "All existing tests must keep passing."
+  ],
+  "out_of_scope": [
+   "Adding a delete button or confirmation dialog to the HTML pages (and new i18n messages).",
+   "Soft delete or undo.",
+   "Deleting Pets or Visits on their own."
+  ],
+  "preserve": [
+   "Every existing owner page and endpoint behaves exactly as before.",
+   "All existing tests pass unchanged."
+  ],
+  "problem_statement": "Users can list, read, create, update Owners but cannot delete one; the capability is missing from an otherwise managed entity. Add a form-POST endpoint that deletes an Owner together with their Pets and Visits.",
+  "requirements": [
+   "`POST /owners/{ownerId}/delete` deletes the Owner with that id.",
+   "The Owner's Pets and those Pets' Visits are deleted with it.",
+   "On success the response redirects to `/owners` and sets the flash attribute `message` to `Owner Deleted` (like the existing `New Owner Created` / `Owner Values Updated` messages).",
+   "For an id that does not exist, the request fails the same way every other `/owners/{ownerId}/...` page does today (the IllegalArgumentException \"Owner not found with id: ...\" raised while loading the owner) and nothing is deleted.",
+   "Other Owners are unaffected."
+  ],
+  "source_feature": {
+   "entity": "Owner",
+   "family": "crud:delete",
+   "id": "F-3cdb1d3fb7",
+   "name": "Delete Owner via a page",
+   "pattern": "crud-gap",
+   "phase3_acceptance": [
+    "AC1",
+    "AC2"
+   ],
+   "phase3_open_choices": []
+  },
+  "title": "Delete Owner via a page"
+ },
+ "spec_file": "spec.md",
+ "task_id": "petclinic__F-3cdb1d3fb7__crud-gap",
+ "tests": {
+  "acceptance_map": {
+   "AC1": [
+    "deletesOwnerAndRedirectsToOwnerList",
+    "deletingOwnerRemovesTheirPetsAndVisits",
+    "deletedOwnerCanNoLongerBeViewed"
+   ],
+   "AC2": [
+    "deletingUnknownOwnerFailsAndChangesNothing"
+   ],
+   "AC3": [
+    "deletingOneOwnerKeepsTheOthers"
+   ]
+  },
+  "fail_to_pass": [
+   "deletedOwnerCanNoLongerBeViewed",
+   "deletesOwnerAndRedirectsToOwnerList",
+   "deletingOneOwnerKeepsTheOthers",
+   "deletingOwnerRemovesTheirPetsAndVisits",
+   "deletingUnknownOwnerFailsAndChangesNothing"
+  ],
+  "files": [
+   "src/test/java/org/springframework/samples/petclinic/owner/OwnerDeleteFeatureTests.java"
+  ],
+  "framework": "junit5 (maven-surefire)",
+  "justified_base_passes": {},
+  "kinds": {
+   "deletedOwnerCanNoLongerBeViewed": [
+    "feature",
+    "regression"
+   ],
+   "deletesOwnerAndRedirectsToOwnerList": [
+    "feature",
+    "integration"
+   ],
+   "deletingOneOwnerKeepsTheOthers": [
+    "edge",
+    "regression"
+   ],
+   "deletingOwnerRemovesTheirPetsAndVisits": [
+    "feature",
+    "integration"
+   ],
+   "deletingUnknownOwnerFailsAndChangesNothing": [
+    "negative"
+   ]
+  },
+  "pass_to_pass_count": 77,
+  "pass_to_pass_file": "validation/pass_to_pass.json",
+  "patch": "tests.patch",
+  "selection": [
+   "OwnerDeleteFeatureTests"
+  ],
+  "sha256": "1afff3b1901793355cdff223ef149d1a9af1ee2cac8543f39e4d7339bb4cdd1d"
+ },
+ "validation": {
+  "checks": [
+   {
+    "id": "spec-unambiguous",
+    "passed": true
+   },
+   {
+    "id": "start-reproducible",
+    "passed": true
+   },
+   {
+    "id": "base-suite-green",
+    "passed": true
+   },
+   {
+    "id": "reference-passes",
+    "passed": true
+   },
+   {
+    "id": "no-regressions",
+    "passed": true
+   },
+   {
+    "id": "fail-to-pass",
+    "passed": true
+   },
+   {
+    "id": "deterministic",
+    "passed": true
+   },
+   {
+    "id": "conventions",
+    "passed": true
+   },
+   {
+    "id": "patch-scope",
+    "passed": true
+   },
+   {
+    "id": "detects-defects",
+    "passed": true
+   }
+  ],
+  "mutants": "validation/mutants.json",
+  "mutation": {
+   "equivalent": 0,
+   "generated": 11,
+   "invalid": 0,
+   "killed": 11,
+   "not_selected": 0,
+   "operator_mutants": 6,
+   "pending": 0,
+   "score": 1.0,
+   "score_without_timeouts": 1.0,
+   "semantic_defects": 5,
+   "semantic_killed": 5,
+   "semantic_killed_by_timeout": 0,
+   "semantic_valid": 5,
+   "survived": 0,
+   "timeouts_counted_as_killed": 0
+  },
+  "report": "validation/report.json",
+  "report_md": "validation/report.md"
+ },
+ "verdict": "accepted"
+}

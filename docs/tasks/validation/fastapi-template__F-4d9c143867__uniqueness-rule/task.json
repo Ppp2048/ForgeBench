@@ -1,0 +1,334 @@
+{
+ "commands": {
+  "apply_reference": "git apply reference.patch",
+  "apply_tests": "git apply tests.patch",
+  "container": "docker run --rm --network none -v <tree>:/work -v <out>:/out -e PYTHONPATH=/work/backend -e FASTAPI_ENV=development -e DATABASE_URL=postgresql://postgres:forgebench@db:5432/app forgebench-env-fastapi-template:517ceaca6dc1 bash -c '<command>'",
+  "feature_tests": "set -o pipefail; mkdir -p /out/junit && cd /work/backend && bash scripts/prestart.sh >/out/prestart.log 2>&1 && python -m pytest -p no:cacheprovider -q -o junit_family=xunit1 --junitxml=/out/junit/pytest.xml tests/api/routes/test_item_title_uniqueness.py",
+  "full_suite": "set -o pipefail; mkdir -p /out/junit && cd /work/backend && bash scripts/prestart.sh >/out/prestart.log 2>&1 && python -m pytest -p no:cacheprovider -q -o junit_family=xunit1 --junitxml=/out/junit/pytest.xml tests/",
+  "lint": "cd /work/backend && ruff check --no-cache app/api/routes/items.py tests/api/routes/test_item_title_uniqueness.py && ruff format --no-cache --check app/api/routes/items.py tests/api/routes/test_item_title_uniqueness.py",
+  "setup": [
+   "git clone <repository.url> repo",
+   "git -C repo checkout --detach 77e550a73bb49dd2967622c5ed11bf7a49603c93",
+   "docker build -f environment/Dockerfile -t forgebench-env-fastapi-template:517ceaca6dc1 <context: the lockfile and pyproject.toml files of the starting commit: uv.lock, pyproject.toml, backend/pyproject.toml>"
+  ]
+ },
+ "engine": {
+  "adapter": "fastapi-sqlmodel",
+  "name": "forgebench-tasks",
+  "version": "0.1.0"
+ },
+ "environment": "environment/environment.json",
+ "failed_checks": [],
+ "feature": {
+  "entity": "Item",
+  "family": "uniqueness",
+  "id": "F-4d9c143867",
+  "name": "Prevent duplicate Item title within the same User",
+  "pattern": "uniqueness-rule"
+ },
+ "reference": {
+  "assumptions": [],
+  "edits": [
+   {
+    "anchor": "@router.get(\"/\", response_model=ItemsPublic)",
+    "count": 1,
+    "note": "shared uniqueness check",
+    "op": "insert_before",
+    "path": "backend/app/api/routes/items.py",
+    "regex": false,
+    "within": null
+   },
+   {
+    "anchor": "    item = Item.model_validate(item_in, update={\"owner_id\": current_user.id})\n",
+    "count": 1,
+    "note": "check before create",
+    "op": "insert_before",
+    "path": "backend/app/api/routes/items.py",
+    "regex": false,
+    "within": null
+   },
+   {
+    "anchor": "    update_dict = item_in.model_dump(exclude_unset=True)\n",
+    "count": 1,
+    "note": "check before update, ignoring the Item itself",
+    "op": "insert_after",
+    "path": "backend/app/api/routes/items.py",
+    "regex": false,
+    "within": null
+   }
+  ],
+  "files": [
+   "backend/app/api/routes/items.py"
+  ],
+  "patch": "reference.patch",
+  "sha256": "27fc48bbefd64fca36f0ab92cbfef50eb4ed0ba601ed2715682cd6b30ae996c4"
+ },
+ "repository": {
+  "commit": "77e550a73bb49dd2967622c5ed11bf7a49603c93",
+  "phase2_manifest_sha256": "8020a11faf24b61a79e3585ce54bd0b933573f51f88af0859ee59720dc1be7ca",
+  "phase3_features_sha256": "15ef52c64b72fda0e050324794c9178935ba2f2ef56b605761df7dd8ebb48483",
+  "snapshot_id": "28b253c68ca32c13897ab04beab45c27edffe186ca63eb2a4a245870215f9d17",
+  "url": "https://github.com/fastapi/full-stack-fastapi-template.git"
+ },
+ "schema": "forgebench.task",
+ "schema_version": "1.0.0",
+ "spec": {
+  "acceptance_criteria": [
+   {
+    "given": "an Item titled 'Quarterly report X' of the current user",
+    "id": "AC1",
+    "source": "phase3:AC1",
+    "then": "400 with detail \"An item with this title already exists.\"; still one such Item",
+    "when": "the same user creates '  QUARTERLY REPORT X '"
+   },
+   {
+    "given": "an Item titled 'X'",
+    "id": "AC2",
+    "source": "phase3:AC2",
+    "then": "200 and the description changes",
+    "when": "it is updated with the same title and a new description"
+   },
+   {
+    "given": "an Item titled 'X' of another User",
+    "id": "AC3",
+    "source": "phase3:AC3",
+    "then": "200",
+    "when": "the current user creates 'X'"
+   },
+   {
+    "given": "two Items of the same owner",
+    "id": "AC4",
+    "source": "adapter",
+    "then": "400 with detail \"An item with this title already exists.\"",
+    "when": "one is renamed to the other's title (any case)"
+   },
+   {
+    "given": "an Item titled 'x'",
+    "id": "AC5",
+    "source": "adapter",
+    "then": "200",
+    "when": "it is renamed to 'X'"
+   },
+   {
+    "given": "a superuser editing another User's Item",
+    "id": "AC6",
+    "source": "adapter",
+    "then": "400; the superuser may still create that title for themselves",
+    "when": "the new title clashes with that User's Items"
+   }
+  ],
+  "decisions": [
+   {
+    "basis": "phase3: follow the existing uniqueness rule in users.py (400 on create)",
+    "choice": "400 for both create and update",
+    "topic": "status code"
+   },
+   {
+    "basis": "adapter: exact text so tests and implementers agree",
+    "choice": "An item with this title already exists.",
+    "topic": "message"
+   },
+   {
+    "basis": "phase3 rule",
+    "choice": "case-insensitive, whitespace-trimmed",
+    "topic": "comparison"
+   },
+   {
+    "basis": "phase3: 'within the same User'",
+    "choice": "per owner of the Item being written",
+    "topic": "scope"
+   }
+  ],
+  "edge_cases": [
+   "Whitespace or case variants of an existing title are duplicates.",
+   "Renaming an Item to its own title in another case is allowed.",
+   "A PUT without a `title` field never triggers the check.",
+   "Existing duplicate rows are left untouched; only new writes are checked."
+  ],
+  "interface": {
+   "endpoints": [
+    "POST /api/v1/items/",
+    "PUT /api/v1/items/{id}"
+   ],
+   "error": {
+    "body": {
+     "detail": "An item with this title already exists."
+    },
+    "status": 400
+   }
+  },
+  "non_functional": [
+   "The check runs in a database query, not by loading the owner's Items into memory.",
+   "No database constraint or migration is added (existing data may already contain duplicates).",
+   "No new third-party dependencies and no database schema migration.",
+   "Follow the existing route conventions (FastAPI APIRouter handlers using SessionDep/CurrentUser, HTTPException with a `detail` message for errors).",
+   "Code must pass the repository's ruff lint and ruff format configuration.",
+   "All existing tests must keep passing."
+  ],
+  "out_of_scope": [
+   "A database unique constraint or data clean-up.",
+   "Concurrent-request races (check-then-write).",
+   "Uniqueness of any other field.",
+   "Frontend changes."
+  ],
+  "preserve": [
+   "Creating and updating Items with unused titles behaves as before.",
+   "All existing tests pass unchanged."
+  ],
+  "problem_statement": "Two Items within the same User can share the same title, which makes them indistinguishable to users; the repository already enforces this kind of rule elsewhere. Reject creating or renaming an Item to a title its owner already uses.",
+  "requirements": [
+   "Item titles are unique per owner: two Items of the same owner may not have the same title.",
+   "Titles are compared ignoring letter case and leading/trailing whitespace.",
+   "`POST /api/v1/items/` with a title the current user already uses returns 400 with detail \"An item with this title already exists.\" and creates nothing.",
+   "`PUT /api/v1/items/{id}` that sets a title already used by another Item of the same owner returns 400 with the same detail and changes nothing.",
+   "Updating an Item without changing its title, or changing only the letter case of its own title, is allowed.",
+   "The rule is per owner: different owners may use the same title. When a superuser updates someone else's Item, the Item owner's titles are checked."
+  ],
+  "source_feature": {
+   "entity": "Item",
+   "family": "uniqueness",
+   "id": "F-4d9c143867",
+   "name": "Prevent duplicate Item title within the same User",
+   "pattern": "uniqueness-rule",
+   "phase3_acceptance": [
+    "AC1",
+    "AC2",
+    "AC3"
+   ],
+   "phase3_open_choices": []
+  },
+  "title": "Prevent duplicate Item title within the same User"
+ },
+ "spec_file": "spec.md",
+ "task_id": "fastapi-template__F-4d9c143867__uniqueness-rule",
+ "tests": {
+  "acceptance_map": {
+   "AC1": [
+    "test_create_rejects_duplicate_title_case_and_space_insensitive"
+   ],
+   "AC2": [
+    "test_update_without_changing_title_is_allowed"
+   ],
+   "AC3": [
+    "test_same_title_allowed_for_another_owner"
+   ],
+   "AC4": [
+    "test_update_to_another_items_title_is_rejected"
+   ],
+   "AC5": [
+    "test_update_may_change_case_of_own_title"
+   ],
+   "AC6": [
+    "test_rule_is_scoped_to_the_items_owner_on_update"
+   ]
+  },
+  "fail_to_pass": [
+   "test_create_rejects_duplicate_title_case_and_space_insensitive",
+   "test_rule_is_scoped_to_the_items_owner_on_update",
+   "test_update_to_another_items_title_is_rejected"
+  ],
+  "files": [
+   "backend/tests/api/routes/test_item_title_uniqueness.py"
+  ],
+  "framework": "pytest",
+  "justified_base_passes": {
+   "test_same_title_allowed_for_another_owner": "AC3 guards the per-owner scope (other owners may reuse a title); it passes before and after",
+   "test_update_may_change_case_of_own_title": "AC5 guards that an Item never clashes with itself; it passes before and after",
+   "test_update_without_changing_title_is_allowed": "AC2 guards preserved behaviour (an unchanged title is accepted); it passes before and after"
+  },
+  "kinds": {
+   "test_create_rejects_duplicate_title_case_and_space_insensitive": [
+    "feature",
+    "negative"
+   ],
+   "test_rule_is_scoped_to_the_items_owner_on_update": [
+    "edge",
+    "negative"
+   ],
+   "test_same_title_allowed_for_another_owner": [
+    "regression",
+    "edge"
+   ],
+   "test_update_may_change_case_of_own_title": [
+    "edge"
+   ],
+   "test_update_to_another_items_title_is_rejected": [
+    "feature",
+    "negative"
+   ],
+   "test_update_without_changing_title_is_allowed": [
+    "regression"
+   ]
+  },
+  "pass_to_pass_count": 58,
+  "pass_to_pass_file": "validation/pass_to_pass.json",
+  "patch": "tests.patch",
+  "selection": [
+   "tests/api/routes/test_item_title_uniqueness.py"
+  ],
+  "sha256": "6bf04d4a8e10c7b33de011795e04b9ce95f36f2101f90d5b6082e624369ff6d9"
+ },
+ "validation": {
+  "checks": [
+   {
+    "id": "spec-unambiguous",
+    "passed": true
+   },
+   {
+    "id": "start-reproducible",
+    "passed": true
+   },
+   {
+    "id": "base-suite-green",
+    "passed": true
+   },
+   {
+    "id": "reference-passes",
+    "passed": true
+   },
+   {
+    "id": "no-regressions",
+    "passed": true
+   },
+   {
+    "id": "fail-to-pass",
+    "passed": true
+   },
+   {
+    "id": "deterministic",
+    "passed": true
+   },
+   {
+    "id": "conventions",
+    "passed": true
+   },
+   {
+    "id": "patch-scope",
+    "passed": true
+   },
+   {
+    "id": "detects-defects",
+    "passed": true
+   }
+  ],
+  "mutants": "validation/mutants.json",
+  "mutation": {
+   "equivalent": 0,
+   "generated": 21,
+   "invalid": 0,
+   "killed": 16,
+   "not_selected": 5,
+   "operator_mutants": 16,
+   "pending": 0,
+   "score": 1.0,
+   "semantic_defects": 5,
+   "semantic_killed": 5,
+   "semantic_valid": 5,
+   "survived": 0,
+   "timeouts_counted_as_killed": 0
+  },
+  "report": "validation/report.json",
+  "report_md": "validation/report.md"
+ },
+ "verdict": "accepted"
+}

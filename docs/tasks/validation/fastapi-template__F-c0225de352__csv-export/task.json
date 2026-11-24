@@ -1,0 +1,317 @@
+{
+ "commands": {
+  "apply_reference": "git apply reference.patch",
+  "apply_tests": "git apply tests.patch",
+  "container": "docker run --rm --network none -v <tree>:/work -v <out>:/out -e PYTHONPATH=/work/backend -e FASTAPI_ENV=development -e DATABASE_URL=postgresql://postgres:forgebench@db:5432/app forgebench-env-fastapi-template:517ceaca6dc1 bash -c '<command>'",
+  "feature_tests": "set -o pipefail; mkdir -p /out/junit && cd /work/backend && bash scripts/prestart.sh >/out/prestart.log 2>&1 && python -m pytest -p no:cacheprovider -q -o junit_family=xunit1 --junitxml=/out/junit/pytest.xml tests/api/routes/test_users_export.py",
+  "full_suite": "set -o pipefail; mkdir -p /out/junit && cd /work/backend && bash scripts/prestart.sh >/out/prestart.log 2>&1 && python -m pytest -p no:cacheprovider -q -o junit_family=xunit1 --junitxml=/out/junit/pytest.xml tests/",
+  "lint": "cd /work/backend && ruff check --no-cache app/api/routes/users.py tests/api/routes/test_users_export.py && ruff format --no-cache --check app/api/routes/users.py tests/api/routes/test_users_export.py",
+  "setup": [
+   "git clone <repository.url> repo",
+   "git -C repo checkout --detach 77e550a73bb49dd2967622c5ed11bf7a49603c93",
+   "docker build -f environment/Dockerfile -t forgebench-env-fastapi-template:517ceaca6dc1 <context: the lockfile and pyproject.toml files of the starting commit: uv.lock, pyproject.toml, backend/pyproject.toml>"
+  ]
+ },
+ "engine": {
+  "adapter": "fastapi-sqlmodel",
+  "name": "forgebench-tasks",
+  "version": "0.1.0"
+ },
+ "environment": "environment/environment.json",
+ "failed_checks": [],
+ "feature": {
+  "entity": "User",
+  "family": "export",
+  "id": "F-c0225de352",
+  "name": "Export Users as CSV",
+  "pattern": "csv-export"
+ },
+ "reference": {
+  "assumptions": [],
+  "edits": [
+   {
+    "anchor": "import uuid\n",
+    "count": 1,
+    "note": "stdlib csv writer",
+    "op": "insert_before",
+    "path": "backend/app/api/routes/users.py",
+    "regex": false,
+    "within": null
+   },
+   {
+    "anchor": "from fastapi import APIRouter, Depends, HTTPException\n",
+    "count": 1,
+    "note": "",
+    "op": "replace",
+    "path": "backend/app/api/routes/users.py",
+    "regex": false,
+    "within": null
+   },
+   {
+    "anchor": "    return UsersPublic(data=users_public, count=count)\n",
+    "count": 1,
+    "note": "registered before /{user_id} so 'export' is not parsed as an id",
+    "op": "insert_after",
+    "path": "backend/app/api/routes/users.py",
+    "regex": false,
+    "within": null
+   }
+  ],
+  "files": [
+   "backend/app/api/routes/users.py"
+  ],
+  "patch": "reference.patch",
+  "sha256": "1d3447cc28fc76941858667be51a00c1c245e196348a8728738e0867ec542b9c"
+ },
+ "repository": {
+  "commit": "77e550a73bb49dd2967622c5ed11bf7a49603c93",
+  "phase2_manifest_sha256": "8020a11faf24b61a79e3585ce54bd0b933573f51f88af0859ee59720dc1be7ca",
+  "phase3_features_sha256": "15ef52c64b72fda0e050324794c9178935ba2f2ef56b605761df7dd8ebb48483",
+  "snapshot_id": "28b253c68ca32c13897ab04beab45c27edffe186ca63eb2a4a245870215f9d17",
+  "url": "https://github.com/fastapi/full-stack-fastapi-template.git"
+ },
+ "schema": "forgebench.task",
+ "schema_version": "1.0.0",
+ "spec": {
+  "acceptance_criteria": [
+   {
+    "given": "two Users",
+    "id": "AC1",
+    "source": "phase3:AC1",
+    "then": "200, content type text/csv, the header row, and one row per User including both",
+    "when": "a superuser calls GET /api/v1/users/export"
+   },
+   {
+    "given": "a regular user",
+    "id": "AC2",
+    "source": "phase3:AC2",
+    "then": "403 with detail \"The user doesn't have enough privileges\" (Users they cannot list are never exposed)",
+    "when": "they call GET /api/v1/users/export"
+   },
+   {
+    "given": "a User whose full name is `Doe, Jane \"JD\"`",
+    "id": "AC3",
+    "source": "phase3:AC3",
+    "then": "the field is written as `\"Doe, Jane \"\"JD\"\"\"` and parses back to the original",
+    "when": "it is exported"
+   },
+   {
+    "given": "a User",
+    "id": "AC4",
+    "source": "adapter",
+    "then": "id, email, full_name and created_at equal the JSON API values; is_active/is_superuser are true/false",
+    "when": "it is exported"
+   },
+   {
+    "given": "any User",
+    "id": "AC5",
+    "source": "adapter",
+    "then": "the password hash appears nowhere",
+    "when": "exported"
+   },
+   {
+    "given": "two Users created one after the other",
+    "id": "AC6",
+    "source": "adapter",
+    "then": "the newer one comes first",
+    "when": "exported"
+   }
+  ],
+  "decisions": [
+   {
+    "basis": "phase3 column set (public User fields), ordered as listed",
+    "choice": "id,email,full_name,is_active,is_superuser,created_at",
+    "topic": "columns"
+   },
+   {
+    "basis": "phase3: same rule as the list endpoint",
+    "choice": "superusers only, all Users",
+    "topic": "visibility"
+   },
+   {
+    "basis": "adapter: exact text so tests and implementers agree",
+    "choice": "true/false and empty field",
+    "topic": "booleans and nulls"
+   }
+  ],
+  "edge_cases": [
+   "A missing full name is an empty field.",
+   "Commas, quotes and line breaks in values are quoted.",
+   "The route must not be captured by GET /api/v1/users/{user_id} ('export' is not a UUID)."
+  ],
+  "interface": {
+   "method": "GET",
+   "path": "/api/v1/users/export",
+   "response": "200 text/csv with Content-Disposition: attachment; filename=\"users.csv\""
+  },
+  "non_functional": [
+   "Use the standard library csv module; no new dependencies.",
+   "No new third-party dependencies and no database schema migration.",
+   "Follow the existing route conventions (FastAPI APIRouter handlers using SessionDep/CurrentUser, HTTPException with a `detail` message for errors).",
+   "Code must pass the repository's ruff lint and ruff format configuration.",
+   "All existing tests must keep passing."
+  ],
+  "out_of_scope": [
+   "Streaming very large exports.",
+   "Column selection or other formats.",
+   "Frontend changes."
+  ],
+  "preserve": [
+   "GET /api/v1/users/ and GET /api/v1/users/{user_id} behave exactly as before.",
+   "All existing tests pass unchanged."
+  ],
+  "problem_statement": "Users who need Users in a spreadsheet have to copy them out of the JSON API by hand. Add a CSV download of the users list for superusers.",
+  "requirements": [
+   "`GET /api/v1/users/export` returns `text/csv` with header `Content-Disposition: attachment; filename=\"users.csv\"`.",
+   "The first line is exactly `id,email,full_name,is_active,is_superuser,created_at`; lines end with CRLF (RFC 4180).",
+   "There is one data row per User, the same Users as GET /api/v1/users/ (all of them, not one page), newest `created_at` first.",
+   "Each value is the same text the JSON API returns for that field (GET /api/v1/users/{user_id}); booleans are `true`/`false`; a missing full name is an empty field.",
+   "Values containing commas, quotes or line breaks are quoted per RFC 4180 (quotes doubled).",
+   "Only superusers may export; others get 403 with detail \"The user doesn't have enough privileges\", as for GET /api/v1/users/.",
+   "Password hashes and other fields outside the public User representation are never exported."
+  ],
+  "source_feature": {
+   "entity": "User",
+   "family": "export",
+   "id": "F-c0225de352",
+   "name": "Export Users as CSV",
+   "pattern": "csv-export",
+   "phase3_acceptance": [
+    "AC1",
+    "AC2",
+    "AC3"
+   ],
+   "phase3_open_choices": []
+  },
+  "title": "Export Users as CSV"
+ },
+ "spec_file": "spec.md",
+ "task_id": "fastapi-template__F-c0225de352__csv-export",
+ "tests": {
+  "acceptance_map": {
+   "AC1": [
+    "test_export_has_header_and_one_row_per_user"
+   ],
+   "AC2": [
+    "test_export_is_superuser_only"
+   ],
+   "AC3": [
+    "test_export_quotes_commas_and_quotes"
+   ],
+   "AC4": [
+    "test_export_values_match_the_json_api"
+   ],
+   "AC5": [
+    "test_export_never_contains_password_hashes"
+   ],
+   "AC6": [
+    "test_export_rows_are_newest_first"
+   ]
+  },
+  "fail_to_pass": [
+   "test_export_has_header_and_one_row_per_user",
+   "test_export_is_superuser_only",
+   "test_export_never_contains_password_hashes",
+   "test_export_quotes_commas_and_quotes",
+   "test_export_rows_are_newest_first",
+   "test_export_values_match_the_json_api"
+  ],
+  "files": [
+   "backend/tests/api/routes/test_users_export.py"
+  ],
+  "framework": "pytest",
+  "justified_base_passes": {},
+  "kinds": {
+   "test_export_has_header_and_one_row_per_user": [
+    "feature",
+    "api"
+   ],
+   "test_export_is_superuser_only": [
+    "negative"
+   ],
+   "test_export_never_contains_password_hashes": [
+    "negative"
+   ],
+   "test_export_quotes_commas_and_quotes": [
+    "edge"
+   ],
+   "test_export_rows_are_newest_first": [
+    "feature"
+   ],
+   "test_export_values_match_the_json_api": [
+    "feature",
+    "api"
+   ]
+  },
+  "pass_to_pass_count": 58,
+  "pass_to_pass_file": "validation/pass_to_pass.json",
+  "patch": "tests.patch",
+  "selection": [
+   "tests/api/routes/test_users_export.py"
+  ],
+  "sha256": "cbc5ed5e67666b028aa5d41ed45b7ee25f44fadf124cace72fa928dfb959cedf"
+ },
+ "validation": {
+  "checks": [
+   {
+    "id": "spec-unambiguous",
+    "passed": true
+   },
+   {
+    "id": "start-reproducible",
+    "passed": true
+   },
+   {
+    "id": "base-suite-green",
+    "passed": true
+   },
+   {
+    "id": "reference-passes",
+    "passed": true
+   },
+   {
+    "id": "no-regressions",
+    "passed": true
+   },
+   {
+    "id": "fail-to-pass",
+    "passed": true
+   },
+   {
+    "id": "deterministic",
+    "passed": true
+   },
+   {
+    "id": "conventions",
+    "passed": true
+   },
+   {
+    "id": "patch-scope",
+    "passed": true
+   },
+   {
+    "id": "detects-defects",
+    "passed": true
+   }
+  ],
+  "mutants": "validation/mutants.json",
+  "mutation": {
+   "equivalent": 0,
+   "generated": 26,
+   "invalid": 1,
+   "killed": 16,
+   "not_selected": 9,
+   "operator_mutants": 22,
+   "pending": 0,
+   "score": 1.0,
+   "semantic_defects": 4,
+   "semantic_killed": 4,
+   "semantic_valid": 4,
+   "survived": 0,
+   "timeouts_counted_as_killed": 0
+  },
+  "report": "validation/report.json",
+  "report_md": "validation/report.md"
+ },
+ "verdict": "accepted"
+}

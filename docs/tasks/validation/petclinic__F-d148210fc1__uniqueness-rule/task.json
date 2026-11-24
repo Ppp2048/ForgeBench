@@ -1,0 +1,316 @@
+{
+ "commands": {
+  "apply_reference": "git apply reference.patch",
+  "apply_tests": "git apply tests.patch",
+  "container": "docker run --rm --network none -v <tree>:/work -v <out>:/out  forgebench-env-petclinic:a3b7b46f25f9 bash -c '<command>'",
+  "feature_tests": "mkdir -p /out/junit && cd /work && chmod +x mvnw && ./mvnw -B -ntp -o -Djacoco.skip=true -Dmaven.gitcommitid.skip=true -Dtest=OwnerTelephoneUniquenessFeatureTests -Dsurefire.failIfNoSpecifiedTests=false test; ec=$?; cp target/surefire-reports/TEST-*.xml /out/junit/ 2>/dev/null; exit $ec",
+  "full_suite": "mkdir -p /out/junit && cd /work && chmod +x mvnw && ./mvnw -B -ntp -o -Djacoco.skip=true -Dmaven.gitcommitid.skip=true -Dtest='!MySqlIntegrationTests,!PostgresIntegrationTests' -Dsurefire.failIfNoSpecifiedTests=false test; ec=$?; cp target/surefire-reports/TEST-*.xml /out/junit/ 2>/dev/null; exit $ec",
+  "lint": null,
+  "setup": [
+   "git clone <repository.url> repo",
+   "git -C repo checkout --detach 500158f732419217507c7656904b8e6aa1bcc0d6",
+   "docker build -f environment/Dockerfile -t forgebench-env-petclinic:a3b7b46f25f9 <context: the starting commit's tree without .git and target/ (dependencies resolved by running the build once)>"
+  ]
+ },
+ "engine": {
+  "adapter": "spring-mvc-jpa",
+  "name": "forgebench-tasks",
+  "version": "0.1.0"
+ },
+ "environment": "environment/environment.json",
+ "failed_checks": [],
+ "feature": {
+  "entity": "Owner",
+  "family": "uniqueness",
+  "id": "F-d148210fc1",
+  "name": "Prevent duplicate Owner telephone",
+  "pattern": "uniqueness-rule"
+ },
+ "reference": {
+  "assumptions": [],
+  "edits": [
+   {
+    "anchor": "public String processCreationForm(@Valid Owner owner, BindingResult result, RedirectAttributes redirectAttributes) {\n",
+    "count": 1,
+    "note": "check before create",
+    "op": "insert_after",
+    "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+    "regex": false,
+    "within": null
+   },
+   {
+    "anchor": "RedirectAttributes redirectAttributes) {\n",
+    "count": 1,
+    "note": "check before update, ignoring the owner itself",
+    "op": "insert_after",
+    "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+    "regex": false,
+    "within": [
+     "public String processUpdateOwnerForm(",
+     "\n\t}\n"
+    ]
+   },
+   {
+    "anchor": null,
+    "count": 1,
+    "note": "",
+    "op": "append_before_last_brace",
+    "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+    "regex": false,
+    "within": null
+   },
+   {
+    "anchor": "import org.springframework.ui.Model;\n",
+    "count": 1,
+    "note": "",
+    "op": "insert_after",
+    "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+    "regex": false,
+    "within": null
+   },
+   {
+    "anchor": "import java.util.Optional;\n",
+    "count": 1,
+    "note": "",
+    "op": "insert_before",
+    "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java",
+    "regex": false,
+    "within": null
+   },
+   {
+    "anchor": "Optional<Owner> findById(Integer id);\n",
+    "count": 1,
+    "note": "derived query",
+    "op": "insert_after",
+    "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java",
+    "regex": false,
+    "within": null
+   }
+  ],
+  "files": [
+   "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+   "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java"
+  ],
+  "patch": "reference.patch",
+  "sha256": "c5eed90f79c4ce6b181ccf607de93660c98a3e09252612d563b9ebfc2e43ad8b"
+ },
+ "repository": {
+  "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
+  "phase2_manifest_sha256": "0c1915a66a7cd8c2eb2d0de3b3b08fc8dd1cc78721f6d0d1eb0d6a107deff66c",
+  "phase3_features_sha256": "b7ba57151fa0657195e1884db7124643ef40fc616cd5bac3afc507989fd12045",
+  "snapshot_id": "d6680ecbe33c64b6b7c889920e1622137d4989a27a916bb8802240f0ff2eb790",
+  "url": "https://github.com/spring-projects/spring-petclinic.git"
+ },
+ "schema": "forgebench.task",
+ "schema_version": "1.0.0",
+ "spec": {
+  "acceptance_criteria": [
+   {
+    "given": "Owner 1 has telephone 6085551023",
+    "id": "AC1",
+    "source": "phase3:AC1",
+    "then": "the form is re-displayed with the telephone `duplicate` error and the Owner count is unchanged",
+    "when": "a new Owner is submitted with telephone 6085551023"
+   },
+   {
+    "given": "Owner 1 has telephone 6085551023",
+    "id": "AC2",
+    "source": "phase3:AC2",
+    "then": "redirect to /owners/1",
+    "when": "Owner 1 is saved with the same telephone"
+   },
+   {
+    "given": "Owner 2 has telephone 6085551749",
+    "id": "AC3",
+    "source": "adapter",
+    "then": "the form is re-displayed with the telephone `duplicate` error",
+    "when": "Owner 1 is saved with telephone 6085551749"
+   },
+   {
+    "given": "no Owner has telephone 6085550100",
+    "id": "AC4",
+    "source": "adapter",
+    "then": "it is created (redirect) and the Owner count grows by one",
+    "when": "a new Owner is submitted with it"
+   }
+  ],
+  "decisions": [
+   {
+    "basis": "phase3 asked for case-insensitive/trimmed comparison; telephones are digits-only (@Pattern \\d{10}), so case cannot differ",
+    "choice": "exact match on the stored 10-digit number (surrounding whitespace stripped)",
+    "topic": "comparison"
+   },
+   {
+    "basis": "phase3: follow PetController's duplicate rule",
+    "choice": "rejectValue(\"telephone\", \"duplicate\", \"already exists\")",
+    "topic": "error style"
+   }
+  ],
+  "edge_cases": [
+   "Telephones are validated as exactly 10 digits, so comparison is exact; values that fail that validation keep today's validation error.",
+   "An Owner never clashes with itself.",
+   "Existing duplicate data is left untouched."
+  ],
+  "interface": {
+   "error": "field error on `telephone` with code `duplicate` (default message \"already exists\"), form re-displayed",
+   "forms": [
+    "POST /owners/new",
+    "POST /owners/{ownerId}/edit"
+   ]
+  },
+  "non_functional": [
+   "The lookup is a database query (a Spring Data derived query), not a scan of all owners.",
+   "No new dependencies and no schema or seed-data changes.",
+   "Follow the existing controller conventions (Spring MVC @Controller methods returning view names or redirects, Spring Data repositories, RedirectAttributes flash messages).",
+   "Code must pass the build's spring-javaformat and checkstyle checks.",
+   "All existing tests must keep passing."
+  ],
+  "out_of_scope": [
+   "A database unique constraint or data clean-up.",
+   "Concurrent-request races.",
+   "Uniqueness of other fields."
+  ],
+  "preserve": [
+   "Valid creates and updates behave exactly as before, including redirects and flash messages.",
+   "Existing validation errors are unchanged.",
+   "All existing tests pass unchanged."
+  ],
+  "problem_statement": "Two Owners can share the same telephone, which makes them indistinguishable to users; the repository already enforces this kind of rule elsewhere. Reject owner forms that use a telephone number another Owner already has.",
+  "requirements": [
+   "Creating an Owner whose telephone equals another Owner's telephone is rejected: the create form is shown again (view `owners/createOrUpdateOwnerForm`, HTTP 200) with a field error on `telephone` with code `duplicate` and default message `already exists`, and no Owner is saved.",
+   "Updating an Owner to a telephone that belongs to a different Owner is rejected the same way and nothing is saved.",
+   "Saving an Owner with its own current telephone is allowed.",
+   "The error uses the same code and default message as the existing duplicate pet-name rule in PetController, so the page shows the existing `duplicate` message (\"is already in use\")."
+  ],
+  "source_feature": {
+   "entity": "Owner",
+   "family": "uniqueness",
+   "id": "F-d148210fc1",
+   "name": "Prevent duplicate Owner telephone",
+   "pattern": "uniqueness-rule",
+   "phase3_acceptance": [
+    "AC1",
+    "AC2"
+   ],
+   "phase3_open_choices": []
+  },
+  "title": "Prevent duplicate Owner telephone"
+ },
+ "spec_file": "spec.md",
+ "task_id": "petclinic__F-d148210fc1__uniqueness-rule",
+ "tests": {
+  "acceptance_map": {
+   "AC1": [
+    "creatingOwnerWithTakenTelephoneIsRejected"
+   ],
+   "AC2": [
+    "updatingOwnerWithOwnTelephoneSucceeds"
+   ],
+   "AC3": [
+    "updatingOwnerToAnotherOwnersTelephoneIsRejected"
+   ],
+   "AC4": [
+    "creatingOwnerWithUnusedTelephoneSucceeds"
+   ]
+  },
+  "fail_to_pass": [
+   "creatingOwnerWithTakenTelephoneIsRejected",
+   "updatingOwnerToAnotherOwnersTelephoneIsRejected"
+  ],
+  "files": [
+   "src/test/java/org/springframework/samples/petclinic/owner/OwnerTelephoneUniquenessFeatureTests.java"
+  ],
+  "framework": "junit5 (maven-surefire)",
+  "justified_base_passes": {
+   "creatingOwnerWithUnusedTelephoneSucceeds": "AC4 guards that unused telephones are still accepted; passes before and after",
+   "updatingOwnerWithOwnTelephoneSucceeds": "AC2 guards that an Owner never clashes with itself; passes before and after"
+  },
+  "kinds": {
+   "creatingOwnerWithTakenTelephoneIsRejected": [
+    "feature",
+    "negative"
+   ],
+   "creatingOwnerWithUnusedTelephoneSucceeds": [
+    "regression"
+   ],
+   "updatingOwnerToAnotherOwnersTelephoneIsRejected": [
+    "feature",
+    "negative"
+   ],
+   "updatingOwnerWithOwnTelephoneSucceeds": [
+    "regression",
+    "edge"
+   ]
+  },
+  "pass_to_pass_count": 77,
+  "pass_to_pass_file": "validation/pass_to_pass.json",
+  "patch": "tests.patch",
+  "selection": [
+   "OwnerTelephoneUniquenessFeatureTests"
+  ],
+  "sha256": "7c5967e254c948c37e43f84a49fe6779fb3e46834a0a691acc744b04ba27f4c6"
+ },
+ "validation": {
+  "checks": [
+   {
+    "id": "spec-unambiguous",
+    "passed": true
+   },
+   {
+    "id": "start-reproducible",
+    "passed": true
+   },
+   {
+    "id": "base-suite-green",
+    "passed": true
+   },
+   {
+    "id": "reference-passes",
+    "passed": true
+   },
+   {
+    "id": "no-regressions",
+    "passed": true
+   },
+   {
+    "id": "fail-to-pass",
+    "passed": true
+   },
+   {
+    "id": "deterministic",
+    "passed": true
+   },
+   {
+    "id": "conventions",
+    "passed": true
+   },
+   {
+    "id": "patch-scope",
+    "passed": true
+   },
+   {
+    "id": "detects-defects",
+    "passed": true
+   }
+  ],
+  "mutants": "validation/mutants.json",
+  "mutation": {
+   "equivalent": 0,
+   "generated": 18,
+   "invalid": 0,
+   "killed": 13,
+   "not_selected": 2,
+   "operator_mutants": 15,
+   "pending": 0,
+   "score": 0.8125,
+   "semantic_defects": 3,
+   "semantic_killed": 3,
+   "semantic_valid": 3,
+   "survived": 3,
+   "timeouts_counted_as_killed": 0
+  },
+  "report": "validation/report.json",
+  "report_md": "validation/report.md"
+ },
+ "verdict": "accepted"
+}
