@@ -1,0 +1,234 @@
+"""Environment profiles: how a stack's dependencies are installed (in an image build, the only networked
+step), which services it needs, and how its native test runner is invoked and its results collected."""
+
+from __future__ import annotations
+
+import hashlib
+import re
+import shlex
+import shutil
+from pathlib import Path
+
+from .sandbox import Service
+
+POSTGRES = "pgvector/pgvector:pg16"
+PY_BASE = "python:3.14-slim"
+UV_IMAGE = "ghcr.io/astral-sh/uv:0.9.7"
+MAVEN_BASE = "maven:3.9-eclipse-temurin-17"
+
+
+def _sha(*parts: bytes) -> str:
+    h = hashlib.sha256()
+    for p in parts:
+        h.update(p)
+    return h.hexdigest()
+
+
+class Profile:
+    name = "base"
+    language = None
+    test_layout = None
+
+    def __init__(self, ix, slug: str):
+        self.ix, self.slug = ix, slug
+
+    # dependency image -------------------------------------------------------------------------
+    def image_spec(self, base_tree: Path, ctx: Path) -> tuple[str, str]:
+        raise NotImplementedError
+
+    def services(self) -> list[Service]:
+        return []
+
+    def env(self) -> dict:
+        return {}
+
+    def test_script(self, selection: list[str] | None) -> str:
+        raise NotImplementedError
+
+    def versions_script(self) -> str:
+        raise NotImplementedError
+
+    def excluded_tests(self, tree: Path) -> list[dict]:
+        return []
+
+    def lockfiles(self, tree: Path) -> list[dict]:
+        out = []
+        for rel in self.lockfile_paths:
+            p = tree / rel
+            if p.exists():
+                out.append({"path": rel, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()})
+        return out
+
+    def to_json(self) -> dict:
+        return {"name": self.name, "language": self.language}
+
+
+class PythonUv(Profile):
+    """uv workspace with a lockfile; optional Postgres; alembic migrations applied before tests."""
+    name = "python-uv"
+    language = "python"
+
+    def __init__(self, ix, slug, project_dir: str, needs_postgres: bool, migrate: bool, members: list[str],
+                 prestart: str | None = None, test_env: dict | None = None):
+        super().__init__(ix, slug)
+        self.project_dir, self.needs_postgres, self.migrate, self.members = project_dir, needs_postgres, migrate, members
+        self.prestart, self.test_env = prestart, dict(test_env or {})
+        self.lockfile_paths = ["uv.lock", "pyproject.toml"] + [f"{m}/pyproject.toml" for m in members]
+
+    def image_spec(self, base_tree: Path, ctx: Path) -> tuple[str, str]:
+        files = [p for p in self.lockfile_paths if (base_tree / p).exists()]
+        blobs = []
+        for rel in files:
+            (ctx / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(base_tree / rel, ctx / rel)
+            blobs.append(rel.encode() + b"\0" + (base_tree / rel).read_bytes())
+        pkg = self.project_dir.rsplit("/", 1)[-1]
+        pkg_name = re.search(r'(?m)^name\s*=\s*"([^"]+)"', (base_tree / self.project_dir / "pyproject.toml").read_text("utf-8")).group(1)
+        df = f"""FROM {PY_BASE}
+COPY --from={UV_IMAGE} /uv /uvx /bin/
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1 UV_PYTHON_DOWNLOADS=never PATH=/opt/venv/bin:$PATH
+WORKDIR /deps
+COPY . .
+RUN uv sync --frozen --no-install-workspace --package {pkg_name} && rm -rf /deps /root/.cache/uv
+"""
+        tag = f"forgebench-env-{self.slug}:{_sha(df.encode(), *blobs)[:12]}"
+        del pkg
+        return tag, df
+
+    def services(self) -> list[Service]:
+        if not self.needs_postgres:
+            return []
+        return [Service(POSTGRES, "db", {"POSTGRES_PASSWORD": "forgebench", "POSTGRES_DB": "app", "POSTGRES_USER": "postgres"},
+                        ready_cmd=["pg_isready", "-U", "postgres", "-d", "app"])]
+
+    def env(self) -> dict:
+        # the workspace package is not installed into the image (it changes per task), so put it on the path
+        e = {"PYTHONPATH": f"/work/{self.project_dir}".rstrip("/."), **self.test_env}
+        if self.needs_postgres:
+            e["DATABASE_URL"] = "postgresql://postgres:forgebench@db:5432/app"
+        return e
+
+    def test_script(self, selection: list[str] | None) -> str:
+        sel = " ".join(shlex.quote(s) for s in selection) if selection else "tests/"
+        mig = f"bash {shlex.quote(self.prestart)} >/out/prestart.log 2>&1 && " if self.prestart else             ("alembic upgrade head && " if self.migrate else "")
+        return (f"set -o pipefail; mkdir -p /out/junit && cd /work/{self.project_dir} && {mig}"
+                f"python -m pytest -p no:cacheprovider -q -o junit_family=xunit1 --junitxml=/out/junit/pytest.xml {sel}")
+
+    def lint_script(self, files: list[str]) -> str | None:
+        rel = [f[len(self.project_dir) + 1:] for f in files if f.startswith(self.project_dir + "/") and f.endswith(".py")]
+        if not rel:
+            return None
+        return f"cd /work/{self.project_dir} && ruff check --no-cache " + " ".join(shlex.quote(f) for f in rel) + \
+               " && ruff format --no-cache --check " + " ".join(shlex.quote(f) for f in rel)
+
+    def base_images(self) -> list[str]:
+        return [PY_BASE, UV_IMAGE] + ([POSTGRES] if self.needs_postgres else [])
+
+    def context_description(self) -> str:
+        return "the lockfile and pyproject.toml files of the starting commit: " + ", ".join(self.lockfile_paths)
+
+    def versions_script(self) -> str:
+        return "python --version; uv --version; uv pip freeze --python /opt/venv/bin/python 2>/dev/null"
+
+    def to_json(self) -> dict:
+        return {**super().to_json(), "project_dir": self.project_dir, "services": [s.image for s in self.services()],
+                "migrations": "alembic upgrade head" if self.migrate else None,
+                "prestart": self.prestart, "test_env": self.test_env, "base_image": PY_BASE, "uv_image": UV_IMAGE}
+
+
+class MavenWrapper(Profile):
+    """Maven project built with its own wrapper; all dependencies and plugins resolved at image build."""
+    name = "maven-wrapper"
+    language = "java"
+    lockfile_paths = ["pom.xml", ".mvn/wrapper/maven-wrapper.properties"]
+    DOCKER_TESTS = re.compile(r"@Testcontainers|DockerClientFactory|DockerComposeContainer|"
+                              r"@ServiceConnection|EnabledIfDockerAvailable")
+
+    def image_spec(self, base_tree: Path, ctx: Path) -> tuple[str, str]:
+        shutil.copytree(base_tree, ctx / "src", ignore=shutil.ignore_patterns(".git", "target"), dirs_exist_ok=True)
+        seed = self.seed_test(base_tree)
+        # running one plain unit test resolves the surefire provider jars, which `-Dtest=<none>` never fetches;
+        # the second, offline step proves the image can build and test without the network
+        df = f"""FROM {MAVEN_BASE}
+WORKDIR /seed
+COPY src/ .
+RUN chmod +x mvnw && ./mvnw -B -ntp -Djacoco.skip=true -Dmaven.gitcommitid.skip=true -Dtest={seed} verify
+RUN ./mvnw -B -ntp -o -q -Djacoco.skip=true -Dmaven.gitcommitid.skip=true -Dtest={seed} test && rm -rf /seed
+"""
+        blobs = [p.read_bytes() for p in sorted((base_tree / rel) for rel in self.lockfile_paths if (base_tree / rel).exists())]
+        tag = f"forgebench-env-{self.slug}:{_sha(df.encode(), *blobs, self.ix.commit.encode())[:12]}"
+        return tag, df
+
+    @staticmethod
+    def seed_test(tree: Path) -> str:
+        for f in sorted((tree / "src" / "test").rglob("*Tests.java")):
+            if not re.search(r"@SpringBootTest|@WebMvcTest|@DataJpaTest|Testcontainers", f.read_text("utf-8", "replace")):
+                return f.stem
+        return "ForgebenchNoSuchTest -Dsurefire.failIfNoSpecifiedTests=false"
+
+    def excluded_tests(self, tree: Path) -> list[dict]:
+        out = []
+        for f in sorted((tree / "src" / "test").rglob("*.java")):
+            text = f.read_text("utf-8", "replace")
+            m = self.DOCKER_TESTS.search(text)
+            if m and re.search(r"@Test\b|@SpringBootTest", text):
+                out.append({"class": f.stem, "file": f.relative_to(tree).as_posix(),
+                            "reason": f"needs a Docker daemon inside the sandbox ({m.group(0)})"})
+        return out
+
+    def test_script(self, selection: list[str] | None, exclude: list[str] = ()) -> str:
+        if selection:
+            t = ",".join(selection)
+        else:
+            t = ",".join(f"!{c}" for c in exclude) if exclude else ""
+        tflag = f"-Dtest={shlex.quote(t)} -Dsurefire.failIfNoSpecifiedTests=false " if t else ""
+        return ("mkdir -p /out/junit && cd /work && chmod +x mvnw && "
+                f"./mvnw -B -ntp -o -Djacoco.skip=true -Dmaven.gitcommitid.skip=true {tflag}test; ec=$?; "
+                "cp target/surefire-reports/TEST-*.xml /out/junit/ 2>/dev/null; exit $ec")
+
+    def base_images(self) -> list[str]:
+        return [MAVEN_BASE]
+
+    def context_description(self) -> str:
+        return "the starting commit's tree without .git and target/ (dependencies resolved by running the build once)"
+
+    def lint_script(self, files: list[str]) -> None:
+        return None  # spring-javaformat:validate and checkstyle run inside every Maven build
+
+    def versions_script(self) -> str:
+        return "java -version 2>&1 | head -1; mvn --version 2>/dev/null | head -1; ls -d /root/.m2/wrapper/dists/*/*/* 2>/dev/null | head -3"
+
+    def to_json(self) -> dict:
+        return {**super().to_json(), "base_image": MAVEN_BASE, "build": "./mvnw (offline, -o)", "services": []}
+
+
+def detect(ix, tree: Path, slug: str) -> Profile | None:
+    """Pick a profile from Phase 2 facts plus the files of the starting tree."""
+    pms = {p.get("name") for p in ix.a["tech"]["package_managers"]}
+    if (tree / "mvnw").exists() and (tree / "pom.xml").exists():
+        return MavenWrapper(ix, slug)
+    if (tree / "uv.lock").exists():
+        root = (tree / "pyproject.toml").read_text("utf-8") if (tree / "pyproject.toml").exists() else ""
+        m = re.search(r"members\s*=\s*\[([^\]]*)\]", root)
+        members = re.findall(r'"([^"]+)"', m.group(1)) if m else []
+        project = next((mm for mm in members if (tree / mm / "tests").is_dir()), "" if (tree / "tests").is_dir() else None)
+        if project is None:
+            return None
+        pyproj = (tree / project / "pyproject.toml").read_text("utf-8")
+        pdir = tree / project
+        # the repository's own CI entry points: a prestart script (migrations + seed) and env set on the pytest line
+        prestart = "scripts/prestart.sh" if (pdir / "scripts" / "prestart.sh").exists() else None
+        test_env = {}
+        for sh in sorted((pdir / "scripts").glob("test*.sh")) if (pdir / "scripts").is_dir() else []:
+            for line in sh.read_text("utf-8").splitlines():
+                if "pytest" in line:
+                    for tok in line.split():
+                        if re.fullmatch(r"[A-Z_][A-Z0-9_]*=[^\s$`]+", tok):
+                            k, v = tok.split("=", 1)
+                            test_env[k] = v
+                        else:
+                            break
+        return PythonUv(ix, slug, project or ".", needs_postgres=bool(re.search(r"psycopg|asyncpg", pyproj)),
+                        migrate=(pdir / "alembic.ini").exists(), members=members, prestart=prestart, test_env=test_env)
+    del pms
+    return None
