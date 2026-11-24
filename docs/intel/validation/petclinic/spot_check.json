@@ -1,0 +1,36 @@
+{
+ "all_passed": true,
+ "checks": {
+  "call_edges": {
+   "checked": 40,
+   "failures": [],
+   "passed": 40
+  },
+  "endpoints": {
+   "checked": 17,
+   "failures": [],
+   "passed": 17
+  },
+  "evidence_ranges": {
+   "checked": 436,
+   "failures": [],
+   "passed": 436
+  },
+  "orm_models": {
+   "checked": 9,
+   "failures": [],
+   "passed": 9
+  },
+  "symbols": {
+   "checked": 40,
+   "failures": [],
+   "passed": 40
+  },
+  "test_cases": {
+   "checked": 40,
+   "failures": [],
+   "passed": 40
+  }
+ },
+ "commit": "500158f732419217507c7656904b8e6aa1bcc0d6"
+}

@@ -1,0 +1,68 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://forgebench.local/schemas/repo-intel/manifest-1.0.0.json",
+ "title": "ForgeBench Repository Intelligence Manifest",
+ "type": "object",
+ "required": ["schema", "schema_version", "engine", "repository", "analysis_options", "languages", "summary",
+              "artifacts", "evidence_model", "limitations"],
+ "additionalProperties": false,
+ "properties": {
+  "schema": {"const": "forgebench.repo-intel.manifest"},
+  "schema_version": {"type": "string", "pattern": "^1\\.\\d+\\.\\d+$"},
+  "engine": {
+   "type": "object", "required": ["name", "version", "adapters"],
+   "properties": {
+    "name": {"type": "string"}, "version": {"type": "string"},
+    "adapters": {"type": "array", "items": {"type": "object", "required": ["name", "version", "extensions", "grammar"]}},
+    "runtime": {"type": "object"}
+   }
+  },
+  "repository": {
+   "type": "object",
+   "required": ["source", "source_kind", "commit", "is_shallow", "working_tree_dirty", "snapshot_id", "submodules"],
+   "properties": {
+    "source": {"type": "string"},
+    "source_kind": {"enum": ["remote", "local-git", "local-dir"]},
+    "remote_url": {"type": ["string", "null"]},
+    "commit": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"},
+    "ref_requested": {"type": ["string", "null"]},
+    "branch": {"type": ["string", "null"]},
+    "commit_meta": {"type": "object"},
+    "is_shallow": {"type": "boolean"},
+    "working_tree_dirty": {"type": "boolean"},
+    "dirty_files": {"type": "array", "items": {"type": "string"}},
+    "snapshot_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "submodules": {"type": "array", "items": {"type": "object"}}
+   }
+  },
+  "analysis_options": {
+   "type": "object", "required": ["excludes", "max_file_bytes", "executes_repository_code"],
+   "properties": {"executes_repository_code": {"const": false}}
+  },
+  "languages": {
+   "type": "array",
+   "items": {"type": "object", "required": ["name", "files", "bytes", "support"],
+             "properties": {"support": {"enum": ["full", "detected"]}}}
+  },
+  "summary": {"type": "object", "required": ["files_parsed", "symbols", "call_edges", "endpoints", "orm_models", "test_cases"]},
+  "artifacts": {
+   "type": "array", "minItems": 11,
+   "items": {
+    "type": "object", "required": ["name", "path", "sha256", "bytes", "schema", "schema_version", "records"],
+    "additionalProperties": false,
+    "properties": {
+     "name": {"enum": ["files", "tech", "symbols", "references", "dependencies", "callgraph", "architecture", "api",
+                       "database", "tests", "diagnostics"]},
+     "path": {"type": "string", "pattern": "^artifacts/[a-z]+\\.json$"},
+     "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+     "bytes": {"type": "integer", "minimum": 1},
+     "schema": {"type": "string", "pattern": "^forgebench\\.repo-intel\\.[a-z]+$"},
+     "schema_version": {"type": "string"},
+     "records": {"type": "integer", "minimum": 0}
+    }
+   }
+  },
+  "evidence_model": {"type": "object"},
+  "limitations": {"type": "array", "items": {"type": "string"}}
+ }
+}

@@ -1,0 +1,313 @@
+{
+ "analysis_options": {
+  "excludes": [
+   "node_modules/",
+   "bower_components/",
+   "vendor/",
+   "third_party/",
+   "third-party/",
+   ".venv/",
+   "venv/",
+   "env/",
+   ".tox/",
+   ".nox/",
+   "__pycache__/",
+   ".mypy_cache/",
+   ".pytest_cache/",
+   "dist/",
+   "build/",
+   "out/",
+   "target/",
+   ".next/",
+   ".nuxt/",
+   "coverage/",
+   "htmlcov/",
+   ".gradle/",
+   ".idea/",
+   ".vscode/",
+   "*.min.js",
+   "*.min.css",
+   "*.map",
+   "*.pb.go",
+   "*_pb2.py",
+   "*_pb2_grpc.py"
+  ],
+  "executes_repository_code": false,
+  "max_file_bytes": 1000000,
+  "shallow": false,
+  "submodules_fetched": false
+ },
+ "artifacts": [
+  {
+   "bytes": 48013,
+   "name": "files",
+   "path": "artifacts/files.json",
+   "records": 121,
+   "schema": "forgebench.repo-intel.files",
+   "schema_version": "1.0.0",
+   "sha256": "8b7ade57b491a8d14f729b89bf6e07f82a082f27bce5245a540eeb3a47ed44c8"
+  },
+  {
+   "bytes": 40643,
+   "name": "tech",
+   "path": "artifacts/tech.json",
+   "records": 52,
+   "schema": "forgebench.repo-intel.tech",
+   "schema_version": "1.0.0",
+   "sha256": "59f1ce710d08a8fad1eed9ae4d2ccc7b47bca4c0f5b625a15d7d6a0512d7ac88"
+  },
+  {
+   "bytes": 253738,
+   "name": "symbols",
+   "path": "artifacts/symbols.json",
+   "records": 323,
+   "schema": "forgebench.repo-intel.symbols",
+   "schema_version": "1.0.0",
+   "sha256": "b97248a6b2b529dad1ef24cc9975d61e22e8186954a9431c8957c58bdc89aafd"
+  },
+  {
+   "bytes": 373738,
+   "name": "references",
+   "path": "artifacts/references.json",
+   "records": 1082,
+   "schema": "forgebench.repo-intel.references",
+   "schema_version": "1.0.0",
+   "sha256": "33704ee215a8df8083cb59a528762e7efc19f9e1bb2a515752f7056b1ba1c0ae"
+  },
+  {
+   "bytes": 89013,
+   "name": "dependencies",
+   "path": "artifacts/dependencies.json",
+   "records": 81,
+   "schema": "forgebench.repo-intel.dependencies",
+   "schema_version": "1.0.0",
+   "sha256": "48afc1d878a7105929fde2c25106c35fae116d37ab459a29e86abb0d8848343b"
+  },
+  {
+   "bytes": 368264,
+   "name": "callgraph",
+   "path": "artifacts/callgraph.json",
+   "records": 293,
+   "schema": "forgebench.repo-intel.callgraph",
+   "schema_version": "1.0.0",
+   "sha256": "941b2290f2a8f73db46ce804dd7651210827a4f81bf3e2467709cc8cc85ac009"
+  },
+  {
+   "bytes": 39804,
+   "name": "architecture",
+   "path": "artifacts/architecture.json",
+   "records": 50,
+   "schema": "forgebench.repo-intel.architecture",
+   "schema_version": "1.0.0",
+   "sha256": "4493220c6a5010072d660a52889a4f6e417f422647136590f0757ebdf79810c4"
+  },
+  {
+   "bytes": 30308,
+   "name": "api",
+   "path": "artifacts/api.json",
+   "records": 17,
+   "schema": "forgebench.repo-intel.api",
+   "schema_version": "1.0.0",
+   "sha256": "f85b3a80a8ffafa96b275ffe299cebd6e13742b3fa9aa9e2b928d72face43680"
+  },
+  {
+   "bytes": 19537,
+   "name": "database",
+   "path": "artifacts/database.json",
+   "records": 9,
+   "schema": "forgebench.repo-intel.database",
+   "schema_version": "1.0.0",
+   "sha256": "95b8aade27f4553ad4f32985936aac5f33ec09dcdfd214cde5e32f056a546155"
+  },
+  {
+   "bytes": 126295,
+   "name": "tests",
+   "path": "artifacts/tests.json",
+   "records": 81,
+   "schema": "forgebench.repo-intel.tests",
+   "schema_version": "1.0.0",
+   "sha256": "bc0f276c2ec73488b927e1520973ee2c864315fb163fb6d0edfba2c3d4d1d0fe"
+  },
+  {
+   "bytes": 2385,
+   "name": "diagnostics",
+   "path": "artifacts/diagnostics.json",
+   "records": 0,
+   "schema": "forgebench.repo-intel.diagnostics",
+   "schema_version": "1.0.0",
+   "sha256": "1275a2bf86b5b3c69c5332d5b844d74fb3835aa975e0fc4eaa0c512a79342889"
+  }
+ ],
+ "engine": {
+  "adapters": [
+   {
+    "extensions": [
+     ".py",
+     ".pyi"
+    ],
+    "grammar": {
+     "tree-sitter-python": "0.25.0"
+    },
+    "name": "python",
+    "version": "1"
+   },
+   {
+    "extensions": [
+     ".js",
+     ".jsx",
+     ".mjs",
+     ".cjs",
+     ".ts",
+     ".tsx",
+     ".mts",
+     ".cts"
+    ],
+    "grammar": {
+     "tree-sitter-javascript": "0.25.0",
+     "tree-sitter-typescript": "0.23.2"
+    },
+    "name": "javascript",
+    "version": "3"
+   },
+   {
+    "extensions": [
+     ".java"
+    ],
+    "grammar": {
+     "tree-sitter-java": "0.23.5"
+    },
+    "name": "java",
+    "version": "1"
+   }
+  ],
+  "name": "forgebench-intel",
+  "runtime": {
+   "tree-sitter": "0.26.1"
+  },
+  "version": "0.1.0"
+ },
+ "evidence_model": {
+  "basis": [
+   "observed",
+   "inferred"
+  ],
+  "commit_binding": "every artifact header carries 'commit' and 'snapshot_id'; evidence inside refers to that commit",
+  "confidence": [
+   "high",
+   "medium",
+   "low"
+  ],
+  "fields": [
+   "file",
+   "lines",
+   "method",
+   "confidence",
+   "basis"
+  ]
+ },
+ "languages": [
+  {
+   "adapter": null,
+   "bytes": 278931,
+   "files": 1,
+   "name": "CSS",
+   "share": 0.599,
+   "support": "detected"
+  },
+  {
+   "adapter": "java",
+   "bytes": 141217,
+   "files": 50,
+   "name": "Java",
+   "share": 0.3032,
+   "support": "full"
+  },
+  {
+   "adapter": null,
+   "bytes": 19176,
+   "files": 12,
+   "name": "HTML",
+   "share": 0.0412,
+   "support": "detected"
+  },
+  {
+   "adapter": null,
+   "bytes": 18435,
+   "files": 7,
+   "name": "SQL",
+   "share": 0.0396,
+   "support": "detected"
+  },
+  {
+   "adapter": null,
+   "bytes": 7939,
+   "files": 4,
+   "name": "SCSS",
+   "share": 0.017,
+   "support": "detected"
+  }
+ ],
+ "limitations": [
+  "All call-graph edges are inferred from syntax (evidence_type 'static-syntactic'); none is compiler- or type-checker-confirmed.",
+  "Python and JavaScript receivers of unknown type are resolved only by unique name (confidence 'low') or left unresolved.",
+  "Java overload selection by argument types is not performed; overloads resolve to the first declaration with confidence 'medium'.",
+  "TypeScript path aliases are read from tsconfig/jsconfig 'paths' and 'baseUrl' only; project references and 'extends' chains are not followed.",
+  "Dynamic imports with non-literal specifiers, reflection, dependency injection wiring and metaprogramming are not resolved.",
+  "Conditional registration (e.g. a router mounted only inside an 'if settings.ENV == ...' block) is reported as unconditional; the condition is not recorded.",
+  "Framework detection for APIs and ORMs is rule-based for the frameworks listed in the documentation; other frameworks are not detected.",
+  "Layer, role and subsystem assignments are heuristic (basis 'inferred') and are meant for interpretation, not as verified architecture.",
+  "pnpm-lock.yaml and Gradle lockfiles are detected but locked versions are not parsed.",
+  "Test commands are inferred from configuration and never executed during discovery.",
+  "Submodule contents are never mixed into the parent analysis; they are listed with their pinned commit."
+ ],
+ "repository": {
+  "branch": null,
+  "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
+  "commit_meta": {
+   "author": "Pedro Arthur Hartmann",
+   "author_date": "2026-09-29T11:36:27-03:00",
+   "commit_date": "2026-09-29T16:37:54+01:00",
+   "subject": "added redirection to the page when the user types a page that is out of bounds"
+  },
+  "dirty_files": [],
+  "is_shallow": false,
+  "ref_requested": "500158f732419217507c7656904b8e6aa1bcc0d6",
+  "remote_url": "https://github.com/spring-projects/spring-petclinic.git",
+  "snapshot_id": "d6680ecbe33c64b6b7c889920e1622137d4989a27a916bb8802240f0ff2eb790",
+  "source": "https://github.com/spring-projects/spring-petclinic.git",
+  "source_kind": "remote",
+  "submodules": [],
+  "working_tree_dirty": false
+ },
+ "schema": "forgebench.repo-intel.manifest",
+ "schema_version": "1.0.0",
+ "summary": {
+  "adapter_failures": 0,
+  "call_edges": 293,
+  "endpoints": 17,
+  "files_analysable": 121,
+  "files_in_snapshot": 132,
+  "files_parsed": 50,
+  "files_skipped": 11,
+  "files_with_parse_errors": 0,
+  "frameworks": [
+   "Bean Validation",
+   "Spring Boot",
+   "Spring Data JPA",
+   "Spring Web MVC",
+   "Thymeleaf"
+  ],
+  "imports": 475,
+  "orm_models": 9,
+  "package_managers": [
+   "Gradle",
+   "Maven"
+  ],
+  "symbols": 323,
+  "test_cases": 81,
+  "test_frameworks": [
+   "Spring Boot Test",
+   "Testcontainers"
+  ]
+ }
+}

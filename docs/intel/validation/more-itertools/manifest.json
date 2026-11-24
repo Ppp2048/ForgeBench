@@ -1,0 +1,282 @@
+{
+ "analysis_options": {
+  "excludes": [
+   "node_modules/",
+   "bower_components/",
+   "vendor/",
+   "third_party/",
+   "third-party/",
+   ".venv/",
+   "venv/",
+   "env/",
+   ".tox/",
+   ".nox/",
+   "__pycache__/",
+   ".mypy_cache/",
+   ".pytest_cache/",
+   "dist/",
+   "build/",
+   "out/",
+   "target/",
+   ".next/",
+   ".nuxt/",
+   "coverage/",
+   "htmlcov/",
+   ".gradle/",
+   ".idea/",
+   ".vscode/",
+   "*.min.js",
+   "*.min.css",
+   "*.map",
+   "*.pb.go",
+   "*_pb2.py",
+   "*_pb2_grpc.py"
+  ],
+  "executes_repository_code": false,
+  "max_file_bytes": 1000000,
+  "shallow": false,
+  "submodules_fetched": false
+ },
+ "artifacts": [
+  {
+   "bytes": 12576,
+   "name": "files",
+   "path": "artifacts/files.json",
+   "records": 39,
+   "schema": "forgebench.repo-intel.files",
+   "schema_version": "1.0.0",
+   "sha256": "539d4b58b61dec0cac88e5fd50a7c9c6442bde76b7869032235393e65a4e2366"
+  },
+  {
+   "bytes": 9541,
+   "name": "tech",
+   "path": "artifacts/tech.json",
+   "records": 11,
+   "schema": "forgebench.repo-intel.tech",
+   "schema_version": "1.0.0",
+   "sha256": "854b1559258fb1e65fa60f1fddad19250592d7ead120ca14f8623a96dbda39bd"
+  },
+  {
+   "bytes": 932345,
+   "name": "symbols",
+   "path": "artifacts/symbols.json",
+   "records": 1738,
+   "schema": "forgebench.repo-intel.symbols",
+   "schema_version": "1.0.0",
+   "sha256": "45596f68500d8fb201caa76099842c3577dcbfdc8d3d462613adc64313e94805"
+  },
+  {
+   "bytes": 395271,
+   "name": "references",
+   "path": "artifacts/references.json",
+   "records": 1812,
+   "schema": "forgebench.repo-intel.references",
+   "schema_version": "1.0.0",
+   "sha256": "ea68d36a7fedb6b7be33c76fef452f9673bda36bdde41b62b176da4eae59cb66"
+  },
+  {
+   "bytes": 19388,
+   "name": "dependencies",
+   "path": "artifacts/dependencies.json",
+   "records": 8,
+   "schema": "forgebench.repo-intel.dependencies",
+   "schema_version": "1.0.0",
+   "sha256": "e8ad77622bd9b161cb25223a498095cc2a91a1812980e79b3168793150993039"
+  },
+  {
+   "bytes": 1199877,
+   "name": "callgraph",
+   "path": "artifacts/callgraph.json",
+   "records": 975,
+   "schema": "forgebench.repo-intel.callgraph",
+   "schema_version": "1.0.0",
+   "sha256": "11c89373c3d5e5fc07a3537c10200ccdd78e3569c81bdf09f6d8e14af875a313"
+  },
+  {
+   "bytes": 4755,
+   "name": "architecture",
+   "path": "artifacts/architecture.json",
+   "records": 10,
+   "schema": "forgebench.repo-intel.architecture",
+   "schema_version": "1.0.0",
+   "sha256": "5f2ad5255d9b361acd41ef7b2892a6a7164b9db9c2ae6e64f9725e77b99fbecb"
+  },
+  {
+   "bytes": 575,
+   "name": "api",
+   "path": "artifacts/api.json",
+   "records": 0,
+   "schema": "forgebench.repo-intel.api",
+   "schema_version": "1.0.0",
+   "sha256": "a803b20e5a467cd2e9912cbf85154578700ab321471e46f3a008954f26a46c6d"
+  },
+  {
+   "bytes": 416,
+   "name": "database",
+   "path": "artifacts/database.json",
+   "records": 0,
+   "schema": "forgebench.repo-intel.database",
+   "schema_version": "1.0.0",
+   "sha256": "4d3a10d3aa28b540772d9b7f2aee36dcbddc1c3a041e538eb81e5ccd494f08cd"
+  },
+  {
+   "bytes": 680007,
+   "name": "tests",
+   "path": "artifacts/tests.json",
+   "records": 772,
+   "schema": "forgebench.repo-intel.tests",
+   "schema_version": "1.0.0",
+   "sha256": "a834ef989d811a631607838f3c2f2ab15110c986f408b145e64839ef184cbc58"
+  },
+  {
+   "bytes": 522,
+   "name": "diagnostics",
+   "path": "artifacts/diagnostics.json",
+   "records": 0,
+   "schema": "forgebench.repo-intel.diagnostics",
+   "schema_version": "1.0.0",
+   "sha256": "c67a29717cbda00fa7279ea01c136c27bfd656e87678c0ffcf02c4baf371c1eb"
+  }
+ ],
+ "engine": {
+  "adapters": [
+   {
+    "extensions": [
+     ".py",
+     ".pyi"
+    ],
+    "grammar": {
+     "tree-sitter-python": "0.25.0"
+    },
+    "name": "python",
+    "version": "1"
+   },
+   {
+    "extensions": [
+     ".js",
+     ".jsx",
+     ".mjs",
+     ".cjs",
+     ".ts",
+     ".tsx",
+     ".mts",
+     ".cts"
+    ],
+    "grammar": {
+     "tree-sitter-javascript": "0.25.0",
+     "tree-sitter-typescript": "0.23.2"
+    },
+    "name": "javascript",
+    "version": "3"
+   },
+   {
+    "extensions": [
+     ".java"
+    ],
+    "grammar": {
+     "tree-sitter-java": "0.23.5"
+    },
+    "name": "java",
+    "version": "1"
+   }
+  ],
+  "name": "forgebench-intel",
+  "runtime": {
+   "tree-sitter": "0.26.1"
+  },
+  "version": "0.1.0"
+ },
+ "evidence_model": {
+  "basis": [
+   "observed",
+   "inferred"
+  ],
+  "commit_binding": "every artifact header carries 'commit' and 'snapshot_id'; evidence inside refers to that commit",
+  "confidence": [
+   "high",
+   "medium",
+   "low"
+  ],
+  "fields": [
+   "file",
+   "lines",
+   "method",
+   "confidence",
+   "basis"
+  ]
+ },
+ "languages": [
+  {
+   "adapter": "python",
+   "bytes": 601954,
+   "files": 10,
+   "name": "Python",
+   "share": 0.9993,
+   "support": "full"
+  },
+  {
+   "adapter": null,
+   "bytes": 451,
+   "files": 1,
+   "name": "CSS",
+   "share": 0.0007,
+   "support": "detected"
+  }
+ ],
+ "limitations": [
+  "All call-graph edges are inferred from syntax (evidence_type 'static-syntactic'); none is compiler- or type-checker-confirmed.",
+  "Python and JavaScript receivers of unknown type are resolved only by unique name (confidence 'low') or left unresolved.",
+  "Java overload selection by argument types is not performed; overloads resolve to the first declaration with confidence 'medium'.",
+  "TypeScript path aliases are read from tsconfig/jsconfig 'paths' and 'baseUrl' only; project references and 'extends' chains are not followed.",
+  "Dynamic imports with non-literal specifiers, reflection, dependency injection wiring and metaprogramming are not resolved.",
+  "Conditional registration (e.g. a router mounted only inside an 'if settings.ENV == ...' block) is reported as unconditional; the condition is not recorded.",
+  "Framework detection for APIs and ORMs is rule-based for the frameworks listed in the documentation; other frameworks are not detected.",
+  "Layer, role and subsystem assignments are heuristic (basis 'inferred') and are meant for interpretation, not as verified architecture.",
+  "pnpm-lock.yaml and Gradle lockfiles are detected but locked versions are not parsed.",
+  "Test commands are inferred from configuration and never executed during discovery.",
+  "Submodule contents are never mixed into the parent analysis; they are listed with their pinned commit."
+ ],
+ "repository": {
+  "branch": "master",
+  "commit": "e3f79f4fde5f7c107f70a20730b17240a05ba99b",
+  "commit_meta": {
+   "author": "Bo Bayles",
+   "author_date": "2026-11-19T09:27:32-06:00",
+   "commit_date": "2026-11-19T09:27:32-06:00",
+   "subject": "Merge pull request #1366 from Tibefox/codex/sample-api-docs"
+  },
+  "dirty_files": [],
+  "is_shallow": false,
+  "ref_requested": null,
+  "remote_url": "https://github.com/more-itertools/more-itertools.git",
+  "snapshot_id": "a7d530294fb26921098abe5d79b6242a62b031a99d7f5456215727ad66a31730",
+  "source": "D:/sideproject/tool-builds/phase15/repos/more-itertools",
+  "source_kind": "local-git",
+  "submodules": [],
+  "working_tree_dirty": false
+ },
+ "schema": "forgebench.repo-intel.manifest",
+ "schema_version": "1.0.0",
+ "summary": {
+  "adapter_failures": 0,
+  "call_edges": 975,
+  "endpoints": 0,
+  "files_analysable": 39,
+  "files_in_snapshot": 39,
+  "files_parsed": 10,
+  "files_skipped": 0,
+  "files_with_parse_errors": 0,
+  "frameworks": [],
+  "imports": 231,
+  "orm_models": 0,
+  "package_managers": [
+   "pip"
+  ],
+  "symbols": 1738,
+  "test_cases": 772,
+  "test_frameworks": [
+   "coverage.py",
+   "tox"
+  ]
+ }
+}

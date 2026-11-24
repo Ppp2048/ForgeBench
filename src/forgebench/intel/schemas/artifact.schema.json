@@ -1,0 +1,47 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://forgebench.local/schemas/repo-intel/artifact-1.0.0.json",
+ "title": "ForgeBench Repository Intelligence artifact envelope",
+ "type": "object",
+ "required": ["schema", "schema_version", "commit", "snapshot_id", "data"],
+ "additionalProperties": false,
+ "properties": {
+  "schema": {"type": "string", "pattern": "^forgebench\\.repo-intel\\.[a-z]+$"},
+  "schema_version": {"type": "string"},
+  "commit": {"type": ["string", "null"]},
+  "snapshot_id": {"type": "string"},
+  "data": {"type": "object"}
+ },
+ "$defs": {
+  "evidence": {
+   "type": "object",
+   "required": ["file", "lines", "method", "confidence", "basis"],
+   "properties": {
+    "file": {"type": ["string", "null"]},
+    "lines": {"type": ["array", "null"], "items": {"type": "integer", "minimum": 1}, "minItems": 2, "maxItems": 2},
+    "method": {"type": "string", "minLength": 1},
+    "confidence": {"enum": ["high", "medium", "low"]},
+    "basis": {"enum": ["observed", "inferred"]},
+    "note": {"type": "string"}
+   }
+  },
+  "required_data_keys": {
+   "files": ["files"],
+   "tech": ["languages", "manifests", "lockfiles", "package_managers", "dependencies", "workspace_packages",
+            "frameworks", "build_tools", "test_frameworks", "config_files", "scripts", "entry_declarations"],
+   "symbols": ["symbols", "exports"],
+   "references": ["imports", "references"],
+   "dependencies": ["file_graph", "module_graph", "package_graph", "external_inventory", "declared_not_imported",
+                    "unresolved_imports", "cycles", "stats"],
+   "callgraph": ["edges", "external", "unresolved", "inheritance", "overrides", "stats"],
+   "architecture": ["file_layers", "layers", "layer_dependencies", "suspicious_layer_dependencies", "subsystems",
+                    "entry_points", "component_roles", "external_integrations", "infrastructure"],
+   "api": ["endpoints", "mounts", "rpc_services", "graphql_operations", "openapi_documents", "http_client_calls", "stats"],
+   "database": ["models", "relationships", "tables", "ddl_tables", "migrations", "stats"],
+   "tests": ["test_files", "suites", "test_cases", "fixtures", "factories", "frameworks_in_use", "commands",
+             "coverage", "static_test_reach", "stats"],
+   "diagnostics": ["parse_errors", "adapter_failures", "manifest_warnings", "skipped_files", "skipped_by_reason",
+                   "unsupported_languages"]
+  }
+ }
+}
