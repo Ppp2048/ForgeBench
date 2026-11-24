@@ -270,7 +270,7 @@ def test_adapters_decline_unknown_layouts(tmp_path):
     from forgebench.tasks.adapters import plan_for
     cand = {"pattern": "list-filter", "entity": "Item", "components": [], "behavior": {}}
     plan, declines = plan_for(tmp_path, None, cand)
-    assert plan is None and {d["adapter"] for d in declines} == {"fastapi-sqlmodel", "spring-mvc-jpa"}
+    assert plan is None and {d["adapter"] for d in declines} == {"fastapi-sqlmodel", "spring-mvc-jpa", "fastapi-layered"}
 
 
 def test_base_image_digests_come_from_the_build_log(tmp_path):
@@ -325,8 +325,9 @@ def test_sandbox_timeout_kills_the_container(tmp_path):
     (tmp_path / "ws").mkdir()
     r = sandbox.run(IMAGE, "sleep 60", tmp_path / "ws", tmp_path / "out", timeout=5)
     assert r.timed_out and r.exit_code is None
-    names = subprocess.run(["docker", "ps", "-a", "--format", "{{.Names}}"], capture_output=True, text=True).stdout
-    assert "fb-" not in names
+    rid = r.command[r.command.index("--name") + 1]     # only this run's container (others may be running)
+    names = subprocess.run(["docker", "ps", "-a", "--format", "{{.Names}}"], capture_output=True, text=True).stdout.split()
+    assert rid not in names
 
 
 @docker

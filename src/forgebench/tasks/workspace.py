@@ -21,6 +21,7 @@ def sha256_text(s: str) -> str:
 def clone_at(source: Path, commit: str, dest: Path) -> dict:
     """Clone `source` into `dest` (objects shared read-only via alternates; `source` is never written)
     and check out `commit` detached. Verifies HEAD and a clean tree."""
+    dest = Path(dest).resolve()          # git runs in dest.parent: a relative dest would nest the clone
     _empty_dir(dest)
     # LF working tree regardless of the host (`* text=auto` would otherwise give CRLF on Windows)
     git(["-c", "core.autocrlf=false", "-c", "core.eol=lf", "clone", "--quiet", "--shared", "--no-checkout", str(Path(source).resolve()), str(dest)],

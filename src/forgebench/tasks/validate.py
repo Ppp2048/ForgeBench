@@ -15,6 +15,26 @@ from . import junit, mutation, sandbox, workspace
 from .profiles import MavenWrapper, Profile
 
 
+_HTTP = re.compile(r"Status expected|status value|assert \d{3} == \d{3}|\.status_code|status_code ==")
+_ASSERT = re.compile(r"^(AssertionError|assert\b|Expecting\b|expected\b|org\.opentest4j|java\.lang\.AssertionError)|expected:<", re.I)
+
+
+def failure_mode(r: dict) -> str:
+    """Why a fail-to-pass test failed on the starting code (advisory; the gate does not use it yet).
+
+    http-status: a wrong HTTP status; assertion: any other failed assertion (both behavioural);
+    exception: the test or the app raised (e.g. a RuntimeError from a catch-all route); error: pytest setup or
+    collection error; unknown: no message."""
+    msg = (r.get("message") or "").strip()
+    if r.get("outcome") == "error":
+        return "error"
+    if _HTTP.search(msg):
+        return "http-status"
+    if _ASSERT.search(msg):
+        return "assertion"
+    return "exception" if msg else "unknown"
+
+
 def fname(tid: str) -> str:
     """Test function/method name from a JUnit id (drops class, parameters and '()')."""
     return tid.split("::")[-1].split("(")[0].split("[")[0]

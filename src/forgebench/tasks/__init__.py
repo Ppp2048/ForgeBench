@@ -20,6 +20,6 @@ containers; the host only runs git and docker.
 """
 
 TASK_ENGINE = "forgebench-tasks"
-TASK_ENGINE_VERSION = "0.1.0"
+TASK_ENGINE_VERSION = "0.2.0"
 TASK_SCHEMA = "forgebench.task"
-TASK_SCHEMA_VERSION = "1.0.0"
+TASK_SCHEMA_VERSION = "1.1.0"

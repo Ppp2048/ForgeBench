@@ -16,6 +16,7 @@ and denominator, so they cannot inflate the score.
 from __future__ import annotations
 
 import ast
+import difflib
 import hashlib
 import re
 from dataclasses import dataclass, field
@@ -41,8 +42,13 @@ class Mutant:
     spans: list = field(default_factory=list)   # semantic defects: (start, end) of every matched site
 
     def to_json(self) -> dict:
-        return {k: getattr(self, k) for k in ("id", "kind", "operator", "path", "line", "original", "mutated", "description",
-                                               "status", "reason", "failing_tests", "seconds", "timed_out")}
+        d = {k: getattr(self, k) for k in ("id", "kind", "operator", "path", "line", "original", "mutated", "description",
+                                            "status", "reason", "failing_tests", "seconds", "timed_out")}
+        if self.kind == "semantic" and self.spans:
+            # exact character sites in the formatted reference file, so the defect can be re-applied elsewhere
+            # (e.g. Harbor negative checks) without guessing which occurrence was meant
+            d["spans"] = [list(s) for s in self.spans]
+        return d
 
 
 # --------------------------------------------------------------------------- patch parsing
@@ -69,6 +75,65 @@ def added_lines(patch: str, is_test) -> dict[str, list[int]]:
         elif line.startswith(" "):
             ln += 1
     return out
+
+
+def changed_spans(patch: str, is_test) -> dict[str, dict[int, list[tuple[int, int]]]]:
+    """{path: {new line number: character spans of changed tokens}} for lines the patch adds to non-test files.
+
+    Each block of consecutive removed/added lines is compared token by token (the removed text against the added
+    text, so a signature reflowed over several lines still lines up). Only tokens the reference inserted or replaced
+    are mutation sites; an unchanged value that sits on a rewritten line (e.g. an existing `limit = 100`) is not."""
+    out: dict[str, dict] = {}
+    path, ln = None, 0
+    removed: list[str] = []
+    added: list[tuple[int, str]] = []
+
+    def flush():
+        if path is not None and added:
+            a_toks = [t for text in removed for t in _TOK.findall(text)]
+            b_toks = []   # (line number, match)
+            for n, text in added:
+                out.setdefault(path, {}).setdefault(n, [])
+                b_toks += [(n, m) for m in _TOK.finditer(text)]
+            sm = difflib.SequenceMatcher(None, a_toks, [m.group(0) for _, m in b_toks], autojunk=False)
+            for op, _i1, _i2, j1, j2 in sm.get_opcodes():
+                if op in ("replace", "insert"):
+                    for n, m in b_toks[j1:j2]:
+                        out[path][n].append((m.start(), m.end()))
+        removed.clear()
+        added.clear()
+
+    for line in patch.splitlines():
+        if line.startswith(("diff --git ", "+++ ", "--- ", "@@")) and not (added or removed) or line.startswith(("diff --git ", "@@")):
+            flush()
+            if line.startswith("+++ "):
+                p = line[4:]
+                path = p[2:] if p.startswith("b/") else None
+                if path and is_test(path):
+                    path = None
+            m = re.match(r"@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@", line)
+            if m:
+                ln = int(m.group(1))
+            continue
+        if path is None:
+            continue
+        if line.startswith("+"):
+            added.append((ln, line[1:]))
+            ln += 1
+        elif line.startswith("-"):
+            removed.append(line[1:])
+        elif line.startswith(" "):
+            flush()
+            ln += 1
+    flush()
+    return out
+
+
+_TOK = re.compile(r'"(?:[^"\\]|\\.)*"|\w+|[^\w\s]')
+
+
+def _touches(spans, start: int, end: int) -> bool:
+    return any(start < b and a < end for a, b in spans or [])
 
 
 # --------------------------------------------------------------------------- operators
@@ -154,8 +219,11 @@ def _in_string(line: str, pos: int) -> bool:
     return line[:pos].count('"') % 2 == 1
 
 
-def generate(files: dict[str, str], added: dict[str, list[int]], lang: str) -> tuple[list[Mutant], list[str]]:
-    """All operator mutants on added code lines (deterministic order) and the operators with no site."""
+def generate(files: dict[str, str], added: dict[str, list[int]], lang: str,
+             spans: dict[str, dict[int, list | None]] | None = None) -> tuple[list[Mutant], list[str]]:
+    """All operator mutants on added code lines (deterministic order) and the operators with no site.
+
+    With `spans` (from `changed_spans`), a site on a rewritten line is used only if it overlaps a changed token."""
     ops = _ops(lang)
     muts: list[Mutant] = []
     seen = set()
@@ -175,6 +243,8 @@ def generate(files: dict[str, str], added: dict[str, list[int]], lang: str) -> t
                 for m in re.finditer(rx, line):
                     if op not in ("STR", "STMT", "NEG", "RET") and _in_string(line, m.start()):
                         continue
+                    if spans is not None and not _touches(spans.get(path, {}).get(ln), m.start(), m.end()):
+                        continue  # the reference did not change this token
                     new = _apply_op(line, m, repl)
                     if new == line:
                         continue

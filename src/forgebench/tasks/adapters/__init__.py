@@ -8,9 +8,9 @@ from __future__ import annotations
 from pathlib import Path
 
 from ..edits import AdapterDecline, Plan
-from . import fastapi_sqlmodel, spring_mvc
+from . import fastapi_layered, fastapi_sqlmodel, spring_mvc
 
-ADAPTERS = [fastapi_sqlmodel, spring_mvc]
+ADAPTERS = [fastapi_sqlmodel, spring_mvc, fastapi_layered]   # layout-specific first, the generic one last
 
 
 def plan_for(tree: Path, ix, cand: dict) -> tuple[Plan | None, list[dict]]:

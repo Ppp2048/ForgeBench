@@ -1,0 +1,120 @@
+{
+ "engine": {
+  "adapter": "fastapi-sqlmodel",
+  "name": "forgebench-tasks",
+  "version": "0.2.0"
+ },
+ "environment": {
+  "base_images": [
+   "python:3.14-slim@sha256:9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f",
+   "ghcr.io/astral-sh/uv:0.9.7@sha256:ba4857bf2a068e9bc0e64eed8563b065908a4cd6bfb66b531a9c424c8e25e142",
+   "pgvector/pgvector:pg16@sha256:131dcf7ff6a900545df8e7e092c270aa8c6db2f2c818e408cb45ec21316b74e6"
+  ],
+  "lockfiles": [
+   {
+    "path": "uv.lock",
+    "sha256": "b6f25f6aa3090eb18843be1d0ac0d585dda8c472434f84f4d28cbc3d8dbdd85b"
+   },
+   {
+    "path": "pyproject.toml",
+    "sha256": "aa3d765c8786f7670c5d0ab9370ec06f29d7cfefba2e5000c3232f09c16993cf"
+   },
+   {
+    "path": "backend/pyproject.toml",
+    "sha256": "a4fdc75ae9c47e77dd70c3460a4a3a83545def601650786df386976b49da892e"
+   }
+  ],
+  "network_mode": "public",
+  "profile": "python-uv",
+  "versions": [
+   "Python 3.14.10",
+   "uv 0.9.7",
+   "alembic==1.20.0"
+  ]
+ },
+ "exporter": {
+  "name": "forgebench-harbor",
+  "version": "0.1.0"
+ },
+ "feature": {
+  "entity": "Item",
+  "family": "list-query",
+  "id": "F-3baa275665",
+  "name": "Filter Items by title",
+  "pattern": "list-filter"
+ },
+ "files": {
+  "LICENSES/LICENSE": "0bd4e76cdd06ab24cce2de5e74f490920897f90a22ad35e8403ed006d4560f48",
+  "LICENSES/NOTICE.md": "71769d16eb2d6f6f4df43da0c90ddf38d718b791ecbf4adde90a335900f3c318",
+  "README.md": "a2e080d8bf1bacbc903f580463e1c107260bab8abc2b55f56267f4df6b84a378",
+  "environment/Dockerfile": "fd18020a2d13d809068c7034617a2cc9feb6586e2bb54838e0dc18a2251d02e9",
+  "environment/docker-compose.yaml": "967c53704657b2e4949b68a7159350bf78f2b083bd045aa1922e9fc3bd68a7ed",
+  "instruction.md": "b116dd8226d99cf9dafa1d38fb1faa9fb62349a7b5f51e0a79edef42e0320498",
+  "solution/files/backend/app/api/routes/items.py": "5489aed21050f04c46ff6c594077f02a9ed5da54c14d85aba74244a9326e8186",
+  "solution/reference.patch": "cde9dde97382cc028805a839f5003da16ddb8380cb637ad8d3ab8892c6a3806d",
+  "solution/solve.sh": "09b72d399abd567c2336c77892bc7b3c56ae775872c478c75874ca548ef96e0b",
+  "task.toml": "0370805bfe0675f3619e9a8ca3b3667e9cd89486b701fda203acc222a074da43",
+  "tests/Dockerfile": "7a98d52cb9936f16d1be75fe5c73d21d318298d66c2f0fc915a011a8271eff5e",
+  "tests/docker-compose.yaml": "967c53704657b2e4949b68a7159350bf78f2b083bd045aa1922e9fc3bd68a7ed",
+  "tests/forgebench/base/backend/tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "tests/forgebench/base/backend/tests/api/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "tests/forgebench/base/backend/tests/api/routes/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "tests/forgebench/base/backend/tests/api/routes/test_items.py": "be711def80eb52caeb1f2b0d9a933e294ea4f2f798ae2dc8924fb41fdda5528a",
+  "tests/forgebench/base/backend/tests/api/routes/test_login.py": "8f34b92a572406ce10a8cf8595736ee8aea5c84268be123a4a84498074228b8c",
+  "tests/forgebench/base/backend/tests/api/routes/test_private.py": "50b1d6d285a86c878b2501f8af68ce862dfb16dfccb7a4ab25b6c04143e40aa9",
+  "tests/forgebench/base/backend/tests/api/routes/test_users.py": "20676b10b47c74505cca440ec00fd21d5d4b376f46190de2ec7c8194f579f1e8",
+  "tests/forgebench/base/backend/tests/conftest.py": "ccccd7fa1092256e889fcf88c5fbc3415a52e2964fd66cb775722dbe7a6dd763",
+  "tests/forgebench/base/backend/tests/crud/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "tests/forgebench/base/backend/tests/crud/test_user.py": "e0c648b540d19f28e9f6a94fc025357698866361bdd29aa849e20d72e1f9e3bc",
+  "tests/forgebench/base/backend/tests/scripts/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "tests/forgebench/base/backend/tests/utils/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "tests/forgebench/base/backend/tests/utils/item.py": "b06bc74e8df901f56c07e7c82bfc67cc9cb4bea2a0b69b51306a4da5402f5577",
+  "tests/forgebench/base/backend/tests/utils/user.py": "00fb245dc85bdcfda38f0d790597ec56581d1782fdc23fc72646237e6680cb27",
+  "tests/forgebench/base/backend/tests/utils/utils.py": "ec4de331ed328dda26e329024c1f598996845fb5d9f662413a99a5b39a7e7f70",
+  "tests/forgebench/evaluate.py": "3c7582d0ab76179fde7dcef1a4780e36ac6bac0ea627933c8e7e02ca6155f367",
+  "tests/forgebench/expected.tsv": "b8c811f8d8b710ed9730a8b958235d97752aae00ced4257efb6ba8c6f1c183fe",
+  "tests/forgebench/feature/backend/tests/api/routes/test_items_title_filter.py": "f8e73daf3a7d5b95d1e644dfc742af0810dd64570223213f5f321d34728635b3",
+  "tests/test.sh": "8d3c8d27adfec3cf49f8e8eac6b024a84bcb2de94c18ae30e33362d4b2f9ede6"
+ },
+ "forgebench_task_id": "fastapi-template__F-3baa275665__list-filter",
+ "governance": {
+  "distribution": "internal and private use only (Phase 4.5 decision D4)",
+  "publishable": false,
+  "spec_review": "pending"
+ },
+ "harbor": {
+  "api_version": "2026-10-30",
+  "schema_version": "1.4",
+  "version": "0.27.0"
+ },
+ "license": {
+  "upstream_file": "LICENSE"
+ },
+ "package": {
+  "reference_patch_sha256": "cde9dde97382cc028805a839f5003da16ddb8380cb637ad8d3ab8892c6a3806d",
+  "task_json_sha256": "3a7bf6c10be219edd8658279e83709285f91518194182ecec9d39eb4681cc302",
+  "tests_patch_sha256": "e1857f024b6a2271651f1e0065f8eb8a4c5f34bf6312b1ce57a736427828cb21"
+ },
+ "repository": {
+  "commit": "77e550a73bb49dd2967622c5ed11bf7a49603c93",
+  "phase2_manifest_sha256": "8020a11faf24b61a79e3585ce54bd0b933573f51f88af0859ee59720dc1be7ca",
+  "phase3_features_sha256": "d06922f9bf171c8819f2b9d170a0013d63d9704952bb04d8c1be6d69b248bb2f",
+  "snapshot_id": "28b253c68ca32c13897ab04beab45c27edffe186ca63eb2a4a245870215f9d17",
+  "url": "https://github.com/fastapi/full-stack-fastapi-template.git"
+ },
+ "tree_digests": {
+  "environment/app": "6f503be6db16e82bad5eaba62088fb290a1d869437e132faa056e40ebeb2e1be",
+  "environment/deps": "47c0fc777c34f83f2c025fb98ddac4405662a36afc820072b0b6b96d9350a0d1",
+  "tests/deps": "47c0fc777c34f83f2c025fb98ddac4405662a36afc820072b0b6b96d9350a0d1"
+ },
+ "validation": {
+  "fail_to_pass": 5,
+  "mutation_score": 1.0,
+  "required_tests": {
+   "feature": 6,
+   "regression": 58
+  },
+  "semantic_killed": "5/5",
+  "verdict": "accepted"
+ }
+}

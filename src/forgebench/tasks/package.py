@@ -178,12 +178,41 @@ def write(out: Path, task_id: str, *, plan, cand, spec, ix, features_sha, prof, 
                        "mutants": "validation/mutants.json", "mutation": evidence["mutation"],
                        "checks": [{k: c[k] for k in ("id", "passed")} for c in verdict["checks"]]},
     }
+    doc["governance"] = governance(spec, cand)
     errs = validate_task(doc)
     if errs:
         raise ValueError("task.json does not match its schema: " + "; ".join(errs[:5]))
     _dump(d / "task.json", doc)
     (v / "report.md").write_text(render_report(doc, report, mutants, not_applicable, environment), encoding="utf-8")
     return doc
+
+
+# patterns whose rules reject or remove something the application accepts today
+BEHAVIOUR_CHANGING = {"uniqueness-rule": "rejects writes that are accepted today",
+                      "crud-gap": "adds a destructive operation",
+                      "soft-archive": "hides records that are listed today"}
+
+
+def rule_origin(decision: dict) -> str:
+    """upstream | inferred | invented, from an explicit `origin` or the decision's basis (see
+    research/phase-4.5/specification-governance.md)."""
+    if decision.get("origin") in ("upstream", "inferred", "invented"):
+        return decision["origin"]
+    basis = decision.get("basis", "").lower()
+    if basis.startswith(("repository convention", "upstream")) or "the application has no" in basis:
+        return "upstream"
+    if "reuse the existing" in basis or "mirrors" in basis or "follow the existing" in basis or "follow " in basis \
+            or "same rule as" in basis or "repository's" in basis:
+        return "inferred"
+    return "invented"   # phase3 rules and adapter choices are ForgeBench's own
+
+
+def governance(spec: dict, cand: dict) -> dict:
+    """Spec review state. A task is publishable only once a human approves its invented rules (Phase 4.5 D7)."""
+    return {"spec_review": {"status": "pending"},
+            "rule_origins": {d["topic"]: rule_origin(d) for d in spec.get("decisions", [])},
+            "changes_existing_behaviour": cand.get("pattern") in BEHAVIOUR_CHANGING,
+            "publishable": False}
 
 
 def _paths(patch: str) -> list[str]:
@@ -200,7 +229,12 @@ def render_report(doc: dict, report: dict, mutants, not_applicable, env: dict) -
     for c in ver["checks"]:
         L.append(f"| {c['id']} | {'pass' if c['passed'] else '**FAIL**'} | {_c(c['rule'])} | {_c(c['detail'])} |")
     f2p = ev["fail_to_pass"]
-    L += ["", "## Tests", "", f"- Fail-to-pass: {len(f2p['fail_to_pass'])} — " + ", ".join(f"`{n}`" for n in f2p["fail_to_pass"]),
+    modes = f2p.get("failure_modes") or {}
+    L += ["", "## Tests", "", f"- Fail-to-pass: {len(f2p['fail_to_pass'])} — " + ", ".join(
+              f"`{n}`" + (f" ({modes[n]})" if n in modes else "") for n in f2p["fail_to_pass"]),
+          "- Behavioural base failures (assertion or HTTP status, advisory): "
+          f"{sum(1 for m in modes.values() if m in ('assertion', 'http-status'))} of {len(modes)}" if modes else
+          "- Base failure modes: not recorded",
           f"- Pass on the starting code (justified): " + (", ".join(f"`{n}` — {why}" for n, why in f2p["justified"].items()) or "none"),
           f"- Unjustified base passes: {f2p['unjustified_base_passes'] or 'none'}",
           f"- Base suite: {ev['base']['summary']} (excluded: {[e['class'] for e in env['excluded_tests']] or 'none'})",

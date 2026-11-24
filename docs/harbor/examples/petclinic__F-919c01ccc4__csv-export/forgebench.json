@@ -1,0 +1,118 @@
+{
+ "engine": {
+  "adapter": "spring-mvc-jpa",
+  "name": "forgebench-tasks",
+  "version": "0.2.0"
+ },
+ "environment": {
+  "base_images": [
+   "maven:3.9-eclipse-temurin-17@sha256:1a352420f7aba21f5ad08df31bab55f74c013fb491f1ae8ab1dd7ff9ed698584"
+  ],
+  "lockfiles": [
+   {
+    "path": "pom.xml",
+    "sha256": "7e61df0a43d538a5404e8130a55b8085541ec8e841fcf39f81bb6d3d81dcd2f4"
+   },
+   {
+    "path": ".mvn/wrapper/maven-wrapper.properties",
+    "sha256": "488e1b3f2e641779d4636abf9390845f901e64607261bc3c0b0bfe4fe96e6706"
+   }
+  ],
+  "network_mode": "public",
+  "profile": "maven-wrapper",
+  "versions": [
+   "openjdk version \"17.0.20.1\" 2026-08-18",
+   "Apache Maven 3.9.16 (2bdd9fddda4b155ebf8000e807eb73fd829a51d5)",
+   "/root/.m2/wrapper/dists/apache-maven-3.9.16/56ba1f9f/bin"
+  ]
+ },
+ "exporter": {
+  "name": "forgebench-harbor",
+  "version": "0.1.0"
+ },
+ "feature": {
+  "entity": "Vet",
+  "family": "export",
+  "id": "F-919c01ccc4",
+  "name": "Export Vets as CSV",
+  "pattern": "csv-export"
+ },
+ "files": {
+  "LICENSES/LICENSE.txt": "56dfc19e0dc836e30177332f73e8e6fbc297941acf3d906eec6eaaa46c2c452a",
+  "LICENSES/NOTICE.md": "dac97072cd4d9c956cfe589a2d07856a710619c0970119ce0fa39b9a6bd10741",
+  "README.md": "b09f84fcb16de2c6a7689c80417e828c527a8e7eab1ea4fc603275e312dd4d2e",
+  "environment/Dockerfile": "fd642f1bf48002c9ce2973b2c14011e20ed30c53562e6292010eb8fb89c8725d",
+  "instruction.md": "c7aa4456630e5bcc5a1712b155388fa83440dd39b0cb0a9003d28c531753cc5f",
+  "solution/files/src/main/java/org/springframework/samples/petclinic/vet/VetController.java": "cdfe85a0b8611d0c22b03d747e304f5cf966a18239fd965ebad7fed75953d321",
+  "solution/reference.patch": "6bcb1b386631b90cc264ab41c72652c71e676672c8a3c145821ac618a75e5fc8",
+  "solution/solve.sh": "e38a32b11d0056375c103e341b3eda959c3c0b06fe172aa85b315f5bce3ee792",
+  "task.toml": "ffc2c5c3075d9631ebbd5722b11d25e46aa61937c3dfe540393585ebf63e67e3",
+  "tests/Dockerfile": "f6a29614218f5a38f6d9b6db37624161d78f880cb5826a5ff1bb2d519a8a61a5",
+  "tests/forgebench/Evaluate.java": "c321e4b3d2e832f207a1d703e1b5a8fb5944e0c90f2e26ae75ed9eb1a06c982c",
+  "tests/forgebench/base/src/test/java/org/springframework/samples/petclinic/MySqlIntegrationTests.java": "d6d45501b3bf141644683974cab727d2982062962f74eb38a1f08c5087256fcd",
+  "tests/forgebench/base/src/test/java/org/springframework/samples/petclinic/MysqlTestApplication.java": "c74523e82c36e1d4fbde13fd308a47d1eb11c32c3265edae6930e4213b2d1a70",
+  "tests/forgebench/base/src/test/java/org/springframework/samples/petclinic/PetClinicConcurrencyTests.java": "2c85f0bc9e40966997c5ceab5d54de39a54f58973a9240d3e58178c36da3fc4a",
+  "tests/forgebench/base/src/test/java/org/springframework/samples/petclinic/PetClinicIntegrationTests.java": "17efbf458ce0a5c54a4b46cedd6c7b16dd05d5bef2f332e94913bd46e28f5674",
+  "tests/forgebench/base/src/test/java/org/springframework/samples/petclinic/PostgresIntegrationTests.java": "2226b14986be562f616c55d25b61de358dd71633e3e3584990150c79f2aa69e8",
+  "tests/forgebench/base/src/test/java/org/springframework/samples/petclinic/model/ValidatorTests.java": "0e0bd7fa5639f7584ff75513a1a5194a6d238be14d22e0cacb7762c01aa53f28",
+  "tests/forgebench/base/src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java": "f9fe569fcfcb91c6bb78e0df52050f95932eb6fd1ac64f909df24a95ce5c9be9",
+  "tests/forgebench/base/src/test/java/org/springframework/samples/petclinic/owner/OwnerTests.java": "a0c5366440acf52c330729cc301419acbc279d22c4bc252e0ae70aa02098095d",
+  "tests/forgebench/base/src/test/java/org/springframework/samples/petclinic/owner/PetControllerTests.java": "29f21b836ebe350364d9b3084bbb7f46c22d360203144d4a4b425e3583403588",
+  "tests/forgebench/base/src/test/java/org/springframework/samples/petclinic/owner/PetTypeFormatterTests.java": "137f03c4bc02c86f2d1cf100124ac67dd863e8281b4942b099b49e4a2fb95fc5",
+  "tests/forgebench/base/src/test/java/org/springframework/samples/petclinic/owner/PetValidatorTests.java": "91a7c7d4273233d61881519447af8690ace3e19f8a34fe4b874ad1534a462487",
+  "tests/forgebench/base/src/test/java/org/springframework/samples/petclinic/owner/VisitControllerTests.java": "a36e3f10a758d39fdb75475cd15beec02352003a3b1a0d52d32bb906bb7d5d15",
+  "tests/forgebench/base/src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java": "b2ee15c0337a75ada96d83139fa08d81dd47d81c3094f5fca7917772770669bf",
+  "tests/forgebench/base/src/test/java/org/springframework/samples/petclinic/service/EntityUtils.java": "9e54d9b9976128b9aff1845201a8a8ced8ebfa0b7fdfd0904a6763ba31efa2a9",
+  "tests/forgebench/base/src/test/java/org/springframework/samples/petclinic/system/CrashControllerIntegrationTests.java": "e3237a6754842dccf92abc2ebfb7a515d79de55a482e165580ed2f39e529dbf3",
+  "tests/forgebench/base/src/test/java/org/springframework/samples/petclinic/system/CrashControllerTests.java": "1b7da80161788a0429a1949b421931aadd72fd5a1422b7cc0c2823c499c329df",
+  "tests/forgebench/base/src/test/java/org/springframework/samples/petclinic/system/I18nPropertiesSyncTest.java": "b99f0289c84aaa6d3fb1503ea9fdf8472171fe6e65dbb25f1cc9b820764c83f6",
+  "tests/forgebench/base/src/test/java/org/springframework/samples/petclinic/system/WelcomeControllerTests.java": "805bc085bfd0132307e82c20db0a36132df04bfec5b1f21addbefcf2a32ccfae",
+  "tests/forgebench/base/src/test/java/org/springframework/samples/petclinic/vet/VetControllerTests.java": "4f780c4065ac43088f7e6cbe4c293b019f00ac62a118263aee07ce7d80d6eb23",
+  "tests/forgebench/base/src/test/java/org/springframework/samples/petclinic/vet/VetTests.java": "d481304b6cfaa573b08d8c727402bb4f3fe61736e1a8b762a34a5571da86ac44",
+  "tests/forgebench/base/src/test/jmeter/petclinic_test_plan.jmx": "82a070eeb3e438731cc1066b8f9777717437dbb96b262a51c1f869ec3cfbd151",
+  "tests/forgebench/expected.tsv": "f0b9d66c2def9ce8df5d6f4606c54a55c5140e22dbb6a90e946ce244ed397588",
+  "tests/forgebench/feature/src/test/java/org/springframework/samples/petclinic/vet/VetCsvExportFeatureTests.java": "4eed1ba960680e7a8a277d4a1351b0d53e62166dde0f61d8874ea84406ebc856",
+  "tests/test.sh": "a810eee32a557608d7010cd8cc7382730353f709ec908bb4aaf967a8897bfae6"
+ },
+ "forgebench_task_id": "petclinic__F-919c01ccc4__csv-export",
+ "governance": {
+  "distribution": "internal and private use only (Phase 4.5 decision D4)",
+  "publishable": false,
+  "spec_review": "pending"
+ },
+ "harbor": {
+  "api_version": "2026-10-30",
+  "schema_version": "1.4",
+  "version": "0.27.0"
+ },
+ "license": {
+  "upstream_file": "LICENSE.txt"
+ },
+ "package": {
+  "reference_patch_sha256": "6bcb1b386631b90cc264ab41c72652c71e676672c8a3c145821ac618a75e5fc8",
+  "task_json_sha256": "3f76c9d916510f803c34de2a96a1eb67666b59ad1129b9ef56c55abb1df1298b",
+  "tests_patch_sha256": "2771cac048aa501435010a225694c903b84a86c8933a8daf855e3fc25015ce01"
+ },
+ "repository": {
+  "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
+  "phase2_manifest_sha256": "0c1915a66a7cd8c2eb2d0de3b3b08fc8dd1cc78721f6d0d1eb0d6a107deff66c",
+  "phase3_features_sha256": "5add86df1bb72480585c313fa03ebfe996be21c7a1d5f105c9acb09cf6a76af6",
+  "snapshot_id": "d6680ecbe33c64b6b7c889920e1622137d4989a27a916bb8802240f0ff2eb790",
+  "url": "https://github.com/spring-projects/spring-petclinic.git"
+ },
+ "tree_digests": {
+  "environment/app": "a64328b995478fab1d2e5ba71697b6ec9bf2f9297586ebecaf96cb0397518934",
+  "environment/deps": "163818572a4a724f66ed7a708a7395bd9882c6ea9cfee667a9709d6e720e65d7",
+  "tests/deps": "163818572a4a724f66ed7a708a7395bd9882c6ea9cfee667a9709d6e720e65d7"
+ },
+ "validation": {
+  "fail_to_pass": 3,
+  "mutation_score": 1.0,
+  "required_tests": {
+   "feature": 3,
+   "regression": 77
+  },
+  "semantic_killed": "4/4",
+  "verdict": "accepted"
+ }
+}

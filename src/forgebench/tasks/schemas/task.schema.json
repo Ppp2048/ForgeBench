@@ -8,7 +8,14 @@
   "additionalProperties": false,
   "properties": {
     "schema": {"const": "forgebench.task"},
-    "schema_version": {"const": "1.0.0"},
+    "schema_version": {"enum": ["1.0.0", "1.1.0"]},
+    "governance": {"type": "object", "required": ["spec_review", "rule_origins", "changes_existing_behaviour"],
+                   "properties": {
+                     "spec_review": {"type": "object", "required": ["status"],
+                                     "properties": {"status": {"enum": ["pending", "approved", "rejected"]}}},
+                     "rule_origins": {"type": "object", "additionalProperties": {"enum": ["upstream", "inferred", "invented"]}},
+                     "changes_existing_behaviour": {"type": "boolean"},
+                     "publishable": {"type": "boolean"}}},
     "engine": {"type": "object", "required": ["name", "version", "adapter"],
                "properties": {"name": {"type": "string"}, "version": {"type": "string"}, "adapter": {"type": "string"}}},
     "task_id": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+__F-[0-9a-f]{10}__[a-z-]+$"},

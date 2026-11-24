@@ -81,8 +81,9 @@ def generate(intel_dir: Path, features: Path, checkout: Path, feature_id: str, o
     c1 = workspace.clone_at(Path(checkout), ix.commit, base)
     c2 = workspace.clone_at(Path(checkout), ix.commit, verify)
     prof = profiles.detect(ix, base, slug)
-    if prof is None:
-        raise TaskError("no environment profile for this repository")
+    if prof is None:   # recorded like any other decline (never a silent skip, never an export)
+        return package.write_declined(Path(out_dir), task_id, cand, [{"adapter": "environment-profile", "reason":
+                                      "no environment profile matches this repository (supported: Maven wrapper, uv)"}], ix)
 
     # 3. plan (Modules A/B/C) ----------------------------------------------------------------------------
     plan, declines = plan_for(base, ix, cand)
@@ -169,7 +170,7 @@ def generate(intel_dir: Path, features: Path, checkout: Path, feature_id: str, o
     for d in plan.defects:
         if d["path"] not in files and (trees["full"] / d["path"]).exists():
             files[d["path"]] = (trees["full"] / d["path"]).read_bytes().decode("utf-8")
-    ops, not_applicable = mutation.generate(files, added, lang)
+    ops, not_applicable = mutation.generate(files, added, lang, mutation.changed_spans(ref_patch, is_test))
     muts = mutation.semantic(files, plan.defects) + ops
     for m in muts:
         if m.status != "pending":
@@ -209,7 +210,10 @@ def generate(intel_dir: Path, features: Path, checkout: Path, feature_id: str, o
         "fail_to_pass": {"fail_to_pass": f2p, "base_passes": base_passes,
                          "justified": {n: plan.base_pass_justified[n] for n in base_passes if n in plan.base_pass_justified},
                          "unjustified_base_passes": [n for n in base_passes if n not in plan.base_pass_justified],
-                         "base_outcomes": base_feat, "base_build_error": bt["build_error"]},
+                         "base_outcomes": base_feat, "base_build_error": bt["build_error"],
+                         "failure_modes": {n: validate.failure_mode(r) for k, r in bt["results"].items()
+                                           if (n := validate.fname(k)) in f2p},
+                         "build_error_mode": "build-error" if bt["build_error"] else None},
         "flakiness": {"reruns": len(reruns), "flaky": flaky,
                       "timed_out": [f"rerun-{i + 1}" for i, r in enumerate(reruns) if r["timed_out"]]
                       + (["base-with-tests"] if bt["timed_out"] else [])},
