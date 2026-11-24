@@ -1,0 +1,108 @@
+# Phase 6 reference experiment: free agents only (no model calls, no downloads).
+#
+# Baselines with a known outcome (Harbor's oracle and nop) plus ForgeBench control agents whose behaviour is
+# scripted from the reference solution. They exercise every part of the pipeline -- Harbor orchestration,
+# results database, metrics, calibration, failure analysis, feedback -- with outcomes that can be checked.
+# Their success rates say nothing about how hard the tasks are for real agents.
+#
+# Run:     forgebench eval run configs/experiments/phase6-controls.toml --report <dir>
+# Plan:    forgebench eval run configs/experiments/phase6-controls.toml --plan
+# Real agents later: add [[agents]] with role = "candidate", e.g. name = "claude-code", model = "...", and
+# open the [policy] gate below (both the config flag and FORGEBENCH_ALLOW_MODEL_CALLS=1) once approved.
+
+[experiment]
+name = "phase6-controls"
+description = "Free baselines and scripted controls over the 8 validated Harbor tasks (pipeline validation)"
+tasks_dir = "D:/sideproject/tool-builds/phase5/harbor-tasks"
+packages_dir = "D:/sideproject/tool-builds/phase5/packages"      # mutant data for MutantAgent
+jobs_dir = "D:/sideproject/tool-builds/phase6/experiments"
+db = "D:/sideproject/tool-builds/phase6/results.sqlite"
+n_concurrent = 2                 # Phase 4.5 D9: at most 2 parallel workers on this laptop
+timeout_multiplier = 1.0
+
+[[agents]]
+id = "oracle"
+name = "oracle"
+role = "baseline"
+expect = "pass"
+deterministic = true
+attempts = 2                     # repeated to detect verifier flakiness
+
+[[agents]]
+id = "nop"
+name = "nop"
+role = "baseline"
+expect = "fail"
+deterministic = true
+
+[[agents]]
+id = "partial-half"
+import_path = "forgebench.evaluation.control_agents:PartialAgent"
+kwargs = { fraction = 0.5 }
+role = "control"
+deterministic = true
+
+[[agents]]
+id = "mutant-killed"
+import_path = "forgebench.evaluation.control_agents:MutantAgent"
+kwargs = { pool = "killed" }
+role = "control"
+expect = "fail"                  # the gate killed these: the Harbor verifier must too
+attempts = 2
+
+[[agents]]
+id = "mutant-survived"
+import_path = "forgebench.evaluation.control_agents:MutantAgent"
+kwargs = { pool = "survived" }
+role = "control"
+expect = "fail"                  # a strong suite would fail them; passing = "needs stronger tests"
+attempts = 2
+tasks = ["fastapi-template__F-2deaf64935__child-collection", "petclinic__F-d148210fc1__uniqueness-rule"]
+
+[[agents]]
+id = "coin-flip-50"
+import_path = "forgebench.evaluation.control_agents:CoinFlipAgent"
+kwargs = { p = 0.5, seed = "phase6" }
+role = "control"
+attempts = 3
+
+[[agents]]
+id = "crash"
+import_path = "forgebench.evaluation.control_agents:CrashAgent"
+role = "control"
+expect = "fail"
+deterministic = true
+tasks = ["fastapi-template__F-3baa275665__list-filter", "petclinic__F-919c01ccc4__csv-export"]
+
+[[agents]]
+id = "stall"
+import_path = "forgebench.evaluation.control_agents:StallAgent"
+role = "control"
+expect = "fail"
+deterministic = true
+agent_timeout_sec = 20
+tasks = ["fastapi-template__F-3baa275665__list-filter", "petclinic__F-919c01ccc4__csv-export"]
+
+[calibration]
+# Population whose success rate defines difficulty. For this pipeline check it is the scripted controls;
+# with real agents it should be the candidate agents only (the default when this list is empty).
+agents = ["partial-half", "mutant-killed", "coin-flip-50"]
+confidence = 0.95
+min_samples = 6                  # 6 population trials per task in this experiment; use >= 10 with real agents
+bands = [
+  { name = "trivial",   min = 0.90, max = 1.00 },
+  { name = "easy",      min = 0.70, max = 0.90 },
+  { name = "medium",    min = 0.40, max = 0.70 },
+  { name = "hard",      min = 0.15, max = 0.40 },
+  { name = "very-hard", min = 0.00, max = 0.15 },
+]
+
+[feedback]
+too_easy = 0.90
+too_hard = 0.10
+min_spread = 0.20
+ambiguous_min_agents = 2
+
+[policy]
+allow_model_calls = false        # Phase 6 approval: no paid runs
+pass_env = []                    # names of variables Harbor may see once model calls are approved
