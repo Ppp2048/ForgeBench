@@ -1,15 +1,17 @@
 # ForgeBench
 
-ForgeBench will generate realistic, verifiable feature-development tasks from existing
-software repositories and export them to the Harbor evaluation framework.
+ForgeBench generates realistic, verifiable feature-development tasks from existing
+software repositories and exports them to the Harbor evaluation framework.
 
-**Status:** Phase 4 complete. Feature candidates become validated task packages:
-- a spec, a reference patch and native tests;
-- sandboxed fail-to-pass and pass-to-pass runs;
-- mutation analysis and a quality gate.
+**Status:** Phase 7 complete. The full pipeline runs end to end, from an unfamiliar repository to an evaluated
+Harbor task:
 
-Run it with `forgebench task generate`. See [docs/tasks/README.md](docs/tasks/README.md) and
-[docs/tasks/validation.md](docs/tasks/validation.md). Harbor export has not started.
+repository → intelligence → feature discovery → task specification → reference implementation → tests →
+test-quality gate → Harbor export → agent evaluation.
+
+Measured results: 9 accepted tasks from 3 repositories in 2 languages, every one Harbor-valid. See
+[docs/competition/](docs/competition/README.md) for the architecture, methodology, measured results, limitations,
+reproducibility instructions, the demonstration and the technical report.
 
 | Phase | Output |
 |---|---|
@@ -18,6 +20,9 @@ Run it with `forgebench task generate`. See [docs/tasks/README.md](docs/tasks/RE
 | 2 | Repository Intelligence Engine: `src/forgebench/intel/`, documented in `docs/intel/` |
 | 3 | Feature discovery and change impact: `src/forgebench/discover/`, documented in `docs/discover/` |
 | 4 | Task generation and verification: `src/forgebench/tasks/`, documented in `docs/tasks/` (needs Docker) |
+| 4.5–5 | Governance decisions and Harbor 0.27 export and validation: `src/forgebench/harbor/`, `docs/harbor/` |
+| 6 | Agent evaluation with free baselines and controls: `src/forgebench/evaluation/`, `docs/evaluation/` |
+| 7 | Integration, dataset report, reproducibility audit, demonstration: `src/forgebench/benchmark/`, `scripts/`, `docs/competition/` |
 
 ## Repository Intelligence Engine
 

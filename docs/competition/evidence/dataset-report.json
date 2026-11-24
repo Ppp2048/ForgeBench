@@ -1,0 +1,819 @@
+{
+ "summary": {
+  "funnel": {
+   "discovered": 69,
+   "attempted": 12,
+   "declined": 3,
+   "rejected": 0,
+   "accepted": 9,
+   "exported": 9,
+   "harbor_valid": 9
+  },
+  "task_validity_rate": {
+   "k": 9,
+   "n": 9,
+   "rate": 1.0
+  },
+  "generation_yield": {
+   "k": 9,
+   "n": 12,
+   "rate": 0.75
+  },
+  "reference_success_rate": {
+   "k": 9,
+   "n": 9,
+   "rate": 1.0
+  },
+  "regression_pass_rate": {
+   "k": 654,
+   "n": 654,
+   "rate": 1.0
+  },
+  "mutation_score": {
+   "mean": 0.9637,
+   "min": 0.8125,
+   "max": 1.0,
+   "semantic_killed": 37,
+   "semantic_valid": 37
+  },
+  "harbor_validity": {
+   "k": 9,
+   "n": 9,
+   "rate": 1.0
+  },
+  "reproducible_start": {
+   "k": 9,
+   "n": 9,
+   "rate": 1.0
+  },
+  "flaky_feature_tests": 0,
+  "diversity": {
+   "repositories": 3,
+   "languages": {
+    "python": 6,
+    "java": 3
+   },
+   "patterns": {
+    "child-collection": 1,
+    "list-filter": 2,
+    "uniqueness-rule": 2,
+    "csv-export": 2,
+    "crud-gap": 2
+   },
+   "families": 5,
+   "entities": 5,
+   "pattern_evenness": 0.9824
+  },
+  "generation_seconds": {
+   "n": 9,
+   "median": 251.7,
+   "mean": 656.4,
+   "total": 5907.3
+  },
+  "generation_cost_usd": 0.0,
+  "generation_cost_basis": "no model calls anywhere in the pipeline (rule-based generation, scripted agents); compute only, on a laptop",
+  "decline_reasons": [
+   [
+    "only the delete operation of crud-gap is implemented by this adapter",
+    1
+   ],
+   [
+    "no generator for pattern 'uniqueness-rule'",
+    1
+   ],
+   [
+    "no environment profile matches this repository (supported: Maven wrapper, uv)",
+    1
+   ]
+  ],
+  "rejection_checks": [],
+  "per_repository": {
+   "fastapi-template": {
+    "discovered": 14,
+    "attempted": 5,
+    "accepted": 5,
+    "rejected": 0,
+    "declined": 0,
+    "harbor_valid": 5,
+    "languages": [
+     "python"
+    ]
+   },
+   "flashnotes": {
+    "discovered": 25,
+    "attempted": 3,
+    "accepted": 1,
+    "rejected": 0,
+    "declined": 2,
+    "harbor_valid": 1,
+    "languages": [
+     "python"
+    ]
+   },
+   "nestjs-realworld": {
+    "discovered": 17,
+    "attempted": 1,
+    "accepted": 0,
+    "rejected": 0,
+    "declined": 1,
+    "harbor_valid": 0,
+    "languages": []
+   },
+   "petclinic": {
+    "discovered": 13,
+    "attempted": 3,
+    "accepted": 3,
+    "rejected": 0,
+    "declined": 0,
+    "harbor_valid": 3,
+    "languages": [
+     "java"
+    ]
+   }
+  },
+  "agents": [
+   {
+    "experiment": "phase6-controls@2026-11-24T21-08-27",
+    "agent": "coin-flip-50",
+    "role": "control",
+    "trials": 24,
+    "valid": 24,
+    "passed": 8,
+    "infrastructure": 0,
+    "success_rate": 0.3333,
+    "db": "phase6\\results.sqlite"
+   },
+   {
+    "experiment": "phase6-controls@2026-11-24T21-08-27",
+    "agent": "crash",
+    "role": "control",
+    "trials": 2,
+    "valid": 2,
+    "passed": 0,
+    "infrastructure": 0,
+    "success_rate": 0.0,
+    "db": "phase6\\results.sqlite"
+   },
+   {
+    "experiment": "phase6-controls@2026-11-24T21-08-27",
+    "agent": "mutant-killed",
+    "role": "control",
+    "trials": 16,
+    "valid": 16,
+    "passed": 0,
+    "infrastructure": 0,
+    "success_rate": 0.0,
+    "db": "phase6\\results.sqlite"
+   },
+   {
+    "experiment": "phase6-controls@2026-11-24T21-08-27",
+    "agent": "mutant-survived",
+    "role": "control",
+    "trials": 4,
+    "valid": 4,
+    "passed": 4,
+    "infrastructure": 0,
+    "success_rate": 1.0,
+    "db": "phase6\\results.sqlite"
+   },
+   {
+    "experiment": "phase6-controls@2026-11-24T21-08-27",
+    "agent": "nop",
+    "role": "baseline",
+    "trials": 8,
+    "valid": 8,
+    "passed": 0,
+    "infrastructure": 0,
+    "success_rate": 0.0,
+    "db": "phase6\\results.sqlite"
+   },
+   {
+    "experiment": "phase6-controls@2026-11-24T21-08-27",
+    "agent": "oracle",
+    "role": "baseline",
+    "trials": 16,
+    "valid": 16,
+    "passed": 16,
+    "infrastructure": 0,
+    "success_rate": 1.0,
+    "db": "phase6\\results.sqlite"
+   },
+   {
+    "experiment": "phase6-controls@2026-11-24T21-08-27",
+    "agent": "partial-half",
+    "role": "control",
+    "trials": 8,
+    "valid": 8,
+    "passed": 0,
+    "infrastructure": 0,
+    "success_rate": 0.0,
+    "db": "phase6\\results.sqlite"
+   },
+   {
+    "experiment": "phase6-controls@2026-11-24T21-08-27",
+    "agent": "stall",
+    "role": "control",
+    "trials": 2,
+    "valid": 2,
+    "passed": 0,
+    "infrastructure": 0,
+    "success_rate": 0.0,
+    "db": "phase6\\results.sqlite"
+   },
+   {
+    "experiment": "demo-flashnotes@2026-11-25T01-23-55",
+    "agent": "mutant-killed",
+    "role": "control",
+    "trials": 2,
+    "valid": 2,
+    "passed": 0,
+    "infrastructure": 0,
+    "success_rate": 0.0,
+    "db": "phase7\\demo-flashnotes\\results.sqlite"
+   },
+   {
+    "experiment": "demo-flashnotes@2026-11-25T01-23-55",
+    "agent": "nop",
+    "role": "baseline",
+    "trials": 1,
+    "valid": 1,
+    "passed": 0,
+    "infrastructure": 0,
+    "success_rate": 0.0,
+    "db": "phase7\\demo-flashnotes\\results.sqlite"
+   },
+   {
+    "experiment": "demo-flashnotes@2026-11-25T01-23-55",
+    "agent": "oracle",
+    "role": "baseline",
+    "trials": 2,
+    "valid": 2,
+    "passed": 2,
+    "infrastructure": 0,
+    "success_rate": 1.0,
+    "db": "phase7\\demo-flashnotes\\results.sqlite"
+   },
+   {
+    "experiment": "demo-flashnotes@2026-11-25T01-23-55",
+    "agent": "partial-half",
+    "role": "control",
+    "trials": 1,
+    "valid": 1,
+    "passed": 0,
+    "infrastructure": 0,
+    "success_rate": 0.0,
+    "db": "phase7\\demo-flashnotes\\results.sqlite"
+   }
+  ]
+ },
+ "data": {
+  "discovered": {
+   "fastapi-template": {
+    "candidates": 14,
+    "selected": 11,
+    "reserve": 1,
+    "commit": "77e550a73bb49dd2967622c5ed11bf7a49603c93"
+   },
+   "petclinic": {
+    "candidates": 13,
+    "selected": 9,
+    "reserve": 2,
+    "commit": "500158f732419217507c7656904b8e6aa1bcc0d6"
+   },
+   "flashnotes": {
+    "candidates": 25,
+    "selected": 12,
+    "reserve": 11,
+    "commit": "4f0b0de337a6026e6a3f69a673909f07fd4c141d"
+   },
+   "nestjs-realworld": {
+    "candidates": 17,
+    "selected": 9,
+    "reserve": 4,
+    "commit": "c1c2cc4e448b279ff083272df1ac50d20c3304fa"
+   }
+  },
+  "tasks": [
+   {
+    "task_id": "fastapi-template__F-2deaf64935__child-collection",
+    "repo": "fastapi-template",
+    "verdict": "accepted",
+    "pattern": "child-collection",
+    "family": "relation-navigation",
+    "entity": "Item",
+    "language": "python",
+    "commit": "77e550a73bb49dd2967622c5ed11bf7a49603c93",
+    "failed_checks": [],
+    "declined": [],
+    "seconds": 243.0,
+    "dir": "phase5\\packages\\fastapi-template__F-2deaf64935__child-collection",
+    "reference_ok": true,
+    "base_passed": 58,
+    "regressions": 0,
+    "reference_total": 64,
+    "mutation_score": 0.9375,
+    "mutation_killed": 15,
+    "mutation_survived": 1,
+    "semantic_valid": 3,
+    "semantic_killed": 3,
+    "f2p": 6,
+    "flaky": 0,
+    "reproducible": true
+   },
+   {
+    "task_id": "fastapi-template__F-3baa275665__list-filter",
+    "repo": "fastapi-template",
+    "verdict": "accepted",
+    "pattern": "list-filter",
+    "family": "list-query",
+    "entity": "Item",
+    "language": "python",
+    "commit": "77e550a73bb49dd2967622c5ed11bf7a49603c93",
+    "failed_checks": [],
+    "declined": [],
+    "seconds": 222.2,
+    "dir": "phase5\\packages\\fastapi-template__F-3baa275665__list-filter",
+    "reference_ok": true,
+    "base_passed": 58,
+    "regressions": 0,
+    "reference_total": 64,
+    "mutation_score": 1.0,
+    "mutation_killed": 16,
+    "mutation_survived": 0,
+    "semantic_valid": 5,
+    "semantic_killed": 5,
+    "f2p": 5,
+    "flaky": 0,
+    "reproducible": true
+   },
+   {
+    "task_id": "fastapi-template__F-4d9c143867__uniqueness-rule",
+    "repo": "fastapi-template",
+    "verdict": "accepted",
+    "pattern": "uniqueness-rule",
+    "family": "uniqueness",
+    "entity": "Item",
+    "language": "python",
+    "commit": "77e550a73bb49dd2967622c5ed11bf7a49603c93",
+    "failed_checks": [],
+    "declined": [],
+    "seconds": 220.9,
+    "dir": "phase5\\packages\\fastapi-template__F-4d9c143867__uniqueness-rule",
+    "reference_ok": true,
+    "base_passed": 58,
+    "regressions": 0,
+    "reference_total": 64,
+    "mutation_score": 1.0,
+    "mutation_killed": 16,
+    "mutation_survived": 0,
+    "semantic_valid": 5,
+    "semantic_killed": 5,
+    "f2p": 3,
+    "flaky": 0,
+    "reproducible": true
+   },
+   {
+    "task_id": "fastapi-template__F-c0225de352__csv-export",
+    "repo": "fastapi-template",
+    "verdict": "accepted",
+    "pattern": "csv-export",
+    "family": "export",
+    "entity": "User",
+    "language": "python",
+    "commit": "77e550a73bb49dd2967622c5ed11bf7a49603c93",
+    "failed_checks": [],
+    "declined": [],
+    "seconds": 251.7,
+    "dir": "phase5\\packages\\fastapi-template__F-c0225de352__csv-export",
+    "reference_ok": true,
+    "base_passed": 58,
+    "regressions": 0,
+    "reference_total": 64,
+    "mutation_score": 1.0,
+    "mutation_killed": 16,
+    "mutation_survived": 0,
+    "semantic_valid": 4,
+    "semantic_killed": 4,
+    "f2p": 6,
+    "flaky": 0,
+    "reproducible": true
+   },
+   {
+    "task_id": "fastapi-template__F-f6518a8c7d__list-filter",
+    "repo": "fastapi-template",
+    "verdict": "accepted",
+    "pattern": "list-filter",
+    "family": "list-query",
+    "entity": "User",
+    "language": "python",
+    "commit": "77e550a73bb49dd2967622c5ed11bf7a49603c93",
+    "failed_checks": [],
+    "declined": [],
+    "seconds": 184.4,
+    "dir": "phase5\\packages\\fastapi-template__F-f6518a8c7d__list-filter",
+    "reference_ok": true,
+    "base_passed": 58,
+    "regressions": 0,
+    "reference_total": 64,
+    "mutation_score": 1.0,
+    "mutation_killed": 11,
+    "mutation_survived": 0,
+    "semantic_valid": 4,
+    "semantic_killed": 4,
+    "f2p": 4,
+    "flaky": 0,
+    "reproducible": true
+   },
+   {
+    "task_id": "petclinic__F-3cdb1d3fb7__crud-gap",
+    "repo": "petclinic",
+    "verdict": "accepted",
+    "pattern": "crud-gap",
+    "family": "crud:delete",
+    "entity": "Owner",
+    "language": "java",
+    "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
+    "failed_checks": [],
+    "declined": [],
+    "seconds": 1362.0,
+    "dir": "phase5\\packages\\petclinic__F-3cdb1d3fb7__crud-gap",
+    "reference_ok": true,
+    "base_passed": 77,
+    "regressions": 0,
+    "reference_total": 82,
+    "mutation_score": 1.0,
+    "mutation_killed": 11,
+    "mutation_survived": 0,
+    "semantic_valid": 5,
+    "semantic_killed": 5,
+    "f2p": 5,
+    "flaky": 0,
+    "reproducible": true
+   },
+   {
+    "task_id": "petclinic__F-919c01ccc4__csv-export",
+    "repo": "petclinic",
+    "verdict": "accepted",
+    "pattern": "csv-export",
+    "family": "export",
+    "entity": "Vet",
+    "language": "java",
+    "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
+    "failed_checks": [],
+    "declined": [],
+    "seconds": 1260.0,
+    "dir": "phase5\\packages\\petclinic__F-919c01ccc4__csv-export",
+    "reference_ok": true,
+    "base_passed": 77,
+    "regressions": 0,
+    "reference_total": 80,
+    "mutation_score": 1.0,
+    "mutation_killed": 15,
+    "mutation_survived": 0,
+    "semantic_valid": 4,
+    "semantic_killed": 4,
+    "f2p": 3,
+    "flaky": 0,
+    "reproducible": true
+   },
+   {
+    "task_id": "petclinic__F-d148210fc1__uniqueness-rule",
+    "repo": "petclinic",
+    "verdict": "accepted",
+    "pattern": "uniqueness-rule",
+    "family": "uniqueness",
+    "entity": "Owner",
+    "language": "java",
+    "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
+    "failed_checks": [],
+    "declined": [],
+    "seconds": 1520.6,
+    "dir": "phase5\\packages\\petclinic__F-d148210fc1__uniqueness-rule",
+    "reference_ok": true,
+    "base_passed": 77,
+    "regressions": 0,
+    "reference_total": 81,
+    "mutation_score": 0.8125,
+    "mutation_killed": 13,
+    "mutation_survived": 3,
+    "semantic_valid": 3,
+    "semantic_killed": 3,
+    "f2p": 2,
+    "flaky": 0,
+    "reproducible": true
+   },
+   {
+    "task_id": "flashnotes__F-0c48c077fe__crud-gap",
+    "repo": "flashnotes",
+    "verdict": "accepted",
+    "pattern": "crud-gap",
+    "family": "crud:delete",
+    "entity": "PracticeSession",
+    "language": "python",
+    "commit": "4f0b0de337a6026e6a3f69a673909f07fd4c141d",
+    "failed_checks": [],
+    "declined": [],
+    "seconds": 642.5,
+    "dir": "phase7\\tasks\\flashnotes__F-0c48c077fe__crud-gap",
+    "reference_ok": true,
+    "base_passed": 133,
+    "regressions": 0,
+    "reference_total": 139,
+    "mutation_score": 0.9231,
+    "mutation_killed": 12,
+    "mutation_survived": 1,
+    "semantic_valid": 4,
+    "semantic_killed": 4,
+    "f2p": 6,
+    "flaky": 0,
+    "reproducible": true
+   },
+   {
+    "task_id": "flashnotes__F-5afaf736ea__crud-gap",
+    "repo": "flashnotes",
+    "verdict": "declined",
+    "pattern": "crud-gap",
+    "family": "crud:update",
+    "entity": "PracticeSession",
+    "language": null,
+    "commit": "4f0b0de337a6026e6a3f69a673909f07fd4c141d",
+    "failed_checks": [],
+    "declined": [
+     {
+      "adapter": "fastapi-sqlmodel",
+      "reason": "no app/api/routes package"
+     },
+     {
+      "adapter": "spring-mvc-jpa",
+      "reason": "not a Maven Spring project with H2 seed data"
+     },
+     {
+      "adapter": "fastapi-layered",
+      "reason": "only the delete operation of crud-gap is implemented by this adapter"
+     }
+    ],
+    "seconds": null,
+    "dir": "phase7\\failure-demo\\declined\\flashnotes__F-5afaf736ea__crud-gap"
+   },
+   {
+    "task_id": "flashnotes__F-ec448f37e1__uniqueness-rule",
+    "repo": "flashnotes",
+    "verdict": "declined",
+    "pattern": "uniqueness-rule",
+    "family": "uniqueness",
+    "entity": "Collection",
+    "language": null,
+    "commit": "4f0b0de337a6026e6a3f69a673909f07fd4c141d",
+    "failed_checks": [],
+    "declined": [
+     {
+      "adapter": "fastapi-sqlmodel",
+      "reason": "no app/api/routes package"
+     },
+     {
+      "adapter": "spring-mvc-jpa",
+      "reason": "not a Maven Spring project with H2 seed data"
+     },
+     {
+      "adapter": "fastapi-layered",
+      "reason": "no generator for pattern 'uniqueness-rule'"
+     }
+    ],
+    "seconds": null,
+    "dir": "phase7\\failure-demo\\declined\\flashnotes__F-ec448f37e1__uniqueness-rule"
+   },
+   {
+    "task_id": "nestjs-realworld__F-5f2bb331e5__crud-gap",
+    "repo": "nestjs-realworld",
+    "verdict": "declined",
+    "pattern": "crud-gap",
+    "family": "crud:update",
+    "entity": "Comment",
+    "language": null,
+    "commit": "c1c2cc4e448b279ff083272df1ac50d20c3304fa",
+    "failed_checks": [],
+    "declined": [
+     {
+      "adapter": "environment-profile",
+      "reason": "no environment profile matches this repository (supported: Maven wrapper, uv)"
+     }
+    ],
+    "seconds": null,
+    "dir": "phase7\\failure-demo\\declined\\nestjs-realworld__F-5f2bb331e5__crud-gap"
+   }
+  ],
+  "harbor": {
+   "fastapi-template__F-2deaf64935__child-collection": {
+    "valid": true,
+    "oracle": 1.0,
+    "nop": 0.0,
+    "negatives": [],
+    "oracle_seconds": 69.3,
+    "source": "phase5\\harbor-jobs-final\\fastapi-template__F-2deaf64935__child-collection\\harbor-validation.json"
+   },
+   "fastapi-template__F-3baa275665__list-filter": {
+    "valid": true,
+    "oracle": 1.0,
+    "nop": 0.0,
+    "negatives": [],
+    "oracle_seconds": 64.1,
+    "source": "phase5\\harbor-jobs-final\\fastapi-template__F-3baa275665__list-filter\\harbor-validation.json"
+   },
+   "fastapi-template__F-4d9c143867__uniqueness-rule": {
+    "valid": true,
+    "oracle": 1.0,
+    "nop": 0.0,
+    "negatives": [],
+    "oracle_seconds": 59.9,
+    "source": "phase5\\harbor-jobs-final\\fastapi-template__F-4d9c143867__uniqueness-rule\\harbor-validation.json"
+   },
+   "fastapi-template__F-c0225de352__csv-export": {
+    "valid": true,
+    "oracle": 1.0,
+    "nop": 0.0,
+    "negatives": [],
+    "oracle_seconds": 60.6,
+    "source": "phase5\\harbor-jobs-final\\fastapi-template__F-c0225de352__csv-export\\harbor-validation.json"
+   },
+   "fastapi-template__F-f6518a8c7d__list-filter": {
+    "valid": true,
+    "oracle": 1.0,
+    "nop": 0.0,
+    "negatives": [],
+    "oracle_seconds": 64.6,
+    "source": "phase5\\harbor-jobs-final\\fastapi-template__F-f6518a8c7d__list-filter\\harbor-validation.json"
+   },
+   "petclinic__F-3cdb1d3fb7__crud-gap": {
+    "valid": true,
+    "oracle": 1.0,
+    "nop": 0.0,
+    "negatives": [],
+    "oracle_seconds": 74.3,
+    "source": "phase5\\harbor-jobs-final\\petclinic__F-3cdb1d3fb7__crud-gap\\harbor-validation.json"
+   },
+   "petclinic__F-919c01ccc4__csv-export": {
+    "valid": true,
+    "oracle": 1.0,
+    "nop": 0.0,
+    "negatives": [],
+    "oracle_seconds": 71.8,
+    "source": "phase5\\harbor-jobs-final\\petclinic__F-919c01ccc4__csv-export\\harbor-validation.json"
+   },
+   "petclinic__F-d148210fc1__uniqueness-rule": {
+    "valid": true,
+    "oracle": 1.0,
+    "nop": 0.0,
+    "negatives": [],
+    "oracle_seconds": 69.9,
+    "source": "phase5\\harbor-jobs-final\\petclinic__F-d148210fc1__uniqueness-rule\\harbor-validation.json"
+   },
+   "flashnotes__F-0c48c077fe__crud-gap": {
+    "valid": true,
+    "oracle": 1.0,
+    "nop": 0.0,
+    "negatives": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "oracle_seconds": 249.4,
+    "source": "phase7\\harbor-jobs\\flashnotes__F-0c48c077fe__crud-gap\\harbor-validation.json"
+   }
+  },
+  "agents": [
+   {
+    "experiment": "phase6-controls@2026-11-24T21-08-27",
+    "agent": "coin-flip-50",
+    "role": "control",
+    "trials": 24,
+    "valid": 24,
+    "passed": 8,
+    "infrastructure": 0,
+    "success_rate": 0.3333,
+    "db": "phase6\\results.sqlite"
+   },
+   {
+    "experiment": "phase6-controls@2026-11-24T21-08-27",
+    "agent": "crash",
+    "role": "control",
+    "trials": 2,
+    "valid": 2,
+    "passed": 0,
+    "infrastructure": 0,
+    "success_rate": 0.0,
+    "db": "phase6\\results.sqlite"
+   },
+   {
+    "experiment": "phase6-controls@2026-11-24T21-08-27",
+    "agent": "mutant-killed",
+    "role": "control",
+    "trials": 16,
+    "valid": 16,
+    "passed": 0,
+    "infrastructure": 0,
+    "success_rate": 0.0,
+    "db": "phase6\\results.sqlite"
+   },
+   {
+    "experiment": "phase6-controls@2026-11-24T21-08-27",
+    "agent": "mutant-survived",
+    "role": "control",
+    "trials": 4,
+    "valid": 4,
+    "passed": 4,
+    "infrastructure": 0,
+    "success_rate": 1.0,
+    "db": "phase6\\results.sqlite"
+   },
+   {
+    "experiment": "phase6-controls@2026-11-24T21-08-27",
+    "agent": "nop",
+    "role": "baseline",
+    "trials": 8,
+    "valid": 8,
+    "passed": 0,
+    "infrastructure": 0,
+    "success_rate": 0.0,
+    "db": "phase6\\results.sqlite"
+   },
+   {
+    "experiment": "phase6-controls@2026-11-24T21-08-27",
+    "agent": "oracle",
+    "role": "baseline",
+    "trials": 16,
+    "valid": 16,
+    "passed": 16,
+    "infrastructure": 0,
+    "success_rate": 1.0,
+    "db": "phase6\\results.sqlite"
+   },
+   {
+    "experiment": "phase6-controls@2026-11-24T21-08-27",
+    "agent": "partial-half",
+    "role": "control",
+    "trials": 8,
+    "valid": 8,
+    "passed": 0,
+    "infrastructure": 0,
+    "success_rate": 0.0,
+    "db": "phase6\\results.sqlite"
+   },
+   {
+    "experiment": "phase6-controls@2026-11-24T21-08-27",
+    "agent": "stall",
+    "role": "control",
+    "trials": 2,
+    "valid": 2,
+    "passed": 0,
+    "infrastructure": 0,
+    "success_rate": 0.0,
+    "db": "phase6\\results.sqlite"
+   },
+   {
+    "experiment": "demo-flashnotes@2026-11-25T01-23-55",
+    "agent": "mutant-killed",
+    "role": "control",
+    "trials": 2,
+    "valid": 2,
+    "passed": 0,
+    "infrastructure": 0,
+    "success_rate": 0.0,
+    "db": "phase7\\demo-flashnotes\\results.sqlite"
+   },
+   {
+    "experiment": "demo-flashnotes@2026-11-25T01-23-55",
+    "agent": "nop",
+    "role": "baseline",
+    "trials": 1,
+    "valid": 1,
+    "passed": 0,
+    "infrastructure": 0,
+    "success_rate": 0.0,
+    "db": "phase7\\demo-flashnotes\\results.sqlite"
+   },
+   {
+    "experiment": "demo-flashnotes@2026-11-25T01-23-55",
+    "agent": "oracle",
+    "role": "baseline",
+    "trials": 2,
+    "valid": 2,
+    "passed": 2,
+    "infrastructure": 0,
+    "success_rate": 1.0,
+    "db": "phase7\\demo-flashnotes\\results.sqlite"
+   },
+   {
+    "experiment": "demo-flashnotes@2026-11-25T01-23-55",
+    "agent": "partial-half",
+    "role": "control",
+    "trials": 1,
+    "valid": 1,
+    "passed": 0,
+    "infrastructure": 0,
+    "success_rate": 0.0,
+    "db": "phase7\\demo-flashnotes\\results.sqlite"
+   }
+  ]
+ }
+}

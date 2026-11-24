@@ -1,0 +1,551 @@
+[
+ {
+  "task_id": "fastapi-template__F-2deaf64935__child-collection",
+  "commit": "77e550a73bb49dd2967622c5ed11bf7a49603c93",
+  "checks": [
+   {
+    "id": "commit-pinned",
+    "passed": true,
+    "detail": "fresh clone 77e550a73bb4 tree d307eca14f23 vs recorded d307eca14f23"
+   },
+   {
+    "id": "lockfiles",
+    "passed": true,
+    "detail": "3 lockfiles identical"
+   },
+   {
+    "id": "recipe-pinned",
+    "passed": true,
+    "detail": "2 base images, all by digest"
+   },
+   {
+    "id": "image-tag",
+    "passed": true,
+    "detail": "recomputed forgebench-env-fastapi-template:7ce4412897de vs recorded forgebench-env-fastapi-template:7ce4412897de; recipe text identical"
+   },
+   {
+    "id": "image-present",
+    "passed": true,
+    "detail": "local sha256:1da27a714386 vs recorded sha256:1da27a714386"
+   },
+   {
+    "id": "package-integrity",
+    "passed": true,
+    "detail": "schema, checksums and files OK"
+   },
+   {
+    "id": "reference-reapplies",
+    "passed": true,
+    "detail": "both patches apply to the fresh clone; test files byte-identical"
+   },
+   {
+    "id": "outcomes-consistent",
+    "passed": true,
+    "detail": "reference run + 2 reruns; flaky []"
+   },
+   {
+    "id": "harbor-provenance",
+    "passed": true,
+    "detail": "commit and patch checksums match; 31 files, 0 changed"
+   },
+   {
+    "id": "harbor-reruns",
+    "passed": true,
+    "detail": "oracle rewards [1.0, 1.0, 1.0], nop rewards [0.0, 0.0]"
+   }
+  ],
+  "passed": true,
+  "harbor_runs": {
+   "oracle": 3,
+   "nop": 2
+  }
+ },
+ {
+  "task_id": "fastapi-template__F-3baa275665__list-filter",
+  "commit": "77e550a73bb49dd2967622c5ed11bf7a49603c93",
+  "checks": [
+   {
+    "id": "commit-pinned",
+    "passed": true,
+    "detail": "fresh clone 77e550a73bb4 tree d307eca14f23 vs recorded d307eca14f23"
+   },
+   {
+    "id": "lockfiles",
+    "passed": true,
+    "detail": "3 lockfiles identical"
+   },
+   {
+    "id": "recipe-pinned",
+    "passed": true,
+    "detail": "2 base images, all by digest"
+   },
+   {
+    "id": "image-tag",
+    "passed": true,
+    "detail": "recomputed forgebench-env-fastapi-template:7ce4412897de vs recorded forgebench-env-fastapi-template:7ce4412897de; recipe text identical"
+   },
+   {
+    "id": "image-present",
+    "passed": true,
+    "detail": "local sha256:1da27a714386 vs recorded sha256:1da27a714386"
+   },
+   {
+    "id": "package-integrity",
+    "passed": true,
+    "detail": "schema, checksums and files OK"
+   },
+   {
+    "id": "reference-reapplies",
+    "passed": true,
+    "detail": "both patches apply to the fresh clone; test files byte-identical"
+   },
+   {
+    "id": "outcomes-consistent",
+    "passed": true,
+    "detail": "reference run + 2 reruns; flaky []"
+   },
+   {
+    "id": "harbor-provenance",
+    "passed": true,
+    "detail": "commit and patch checksums match; 31 files, 0 changed"
+   },
+   {
+    "id": "harbor-reruns",
+    "passed": true,
+    "detail": "oracle rewards [1.0, 1.0, 1.0], nop rewards [0.0, 0.0]"
+   }
+  ],
+  "passed": true,
+  "harbor_runs": {
+   "oracle": 3,
+   "nop": 2
+  }
+ },
+ {
+  "task_id": "fastapi-template__F-4d9c143867__uniqueness-rule",
+  "commit": "77e550a73bb49dd2967622c5ed11bf7a49603c93",
+  "checks": [
+   {
+    "id": "commit-pinned",
+    "passed": true,
+    "detail": "fresh clone 77e550a73bb4 tree d307eca14f23 vs recorded d307eca14f23"
+   },
+   {
+    "id": "lockfiles",
+    "passed": true,
+    "detail": "3 lockfiles identical"
+   },
+   {
+    "id": "recipe-pinned",
+    "passed": true,
+    "detail": "2 base images, all by digest"
+   },
+   {
+    "id": "image-tag",
+    "passed": true,
+    "detail": "recomputed forgebench-env-fastapi-template:7ce4412897de vs recorded forgebench-env-fastapi-template:7ce4412897de; recipe text identical"
+   },
+   {
+    "id": "image-present",
+    "passed": true,
+    "detail": "local sha256:1da27a714386 vs recorded sha256:1da27a714386"
+   },
+   {
+    "id": "package-integrity",
+    "passed": true,
+    "detail": "schema, checksums and files OK"
+   },
+   {
+    "id": "reference-reapplies",
+    "passed": true,
+    "detail": "both patches apply to the fresh clone; test files byte-identical"
+   },
+   {
+    "id": "outcomes-consistent",
+    "passed": true,
+    "detail": "reference run + 2 reruns; flaky []"
+   },
+   {
+    "id": "harbor-provenance",
+    "passed": true,
+    "detail": "commit and patch checksums match; 31 files, 0 changed"
+   },
+   {
+    "id": "harbor-reruns",
+    "passed": true,
+    "detail": "oracle rewards [1.0, 1.0, 1.0], nop rewards [0.0, 0.0]"
+   }
+  ],
+  "passed": true,
+  "harbor_runs": {
+   "oracle": 3,
+   "nop": 2
+  }
+ },
+ {
+  "task_id": "fastapi-template__F-c0225de352__csv-export",
+  "commit": "77e550a73bb49dd2967622c5ed11bf7a49603c93",
+  "checks": [
+   {
+    "id": "commit-pinned",
+    "passed": true,
+    "detail": "fresh clone 77e550a73bb4 tree d307eca14f23 vs recorded d307eca14f23"
+   },
+   {
+    "id": "lockfiles",
+    "passed": true,
+    "detail": "3 lockfiles identical"
+   },
+   {
+    "id": "recipe-pinned",
+    "passed": true,
+    "detail": "2 base images, all by digest"
+   },
+   {
+    "id": "image-tag",
+    "passed": true,
+    "detail": "recomputed forgebench-env-fastapi-template:7ce4412897de vs recorded forgebench-env-fastapi-template:7ce4412897de; recipe text identical"
+   },
+   {
+    "id": "image-present",
+    "passed": true,
+    "detail": "local sha256:1da27a714386 vs recorded sha256:1da27a714386"
+   },
+   {
+    "id": "package-integrity",
+    "passed": true,
+    "detail": "schema, checksums and files OK"
+   },
+   {
+    "id": "reference-reapplies",
+    "passed": true,
+    "detail": "both patches apply to the fresh clone; test files byte-identical"
+   },
+   {
+    "id": "outcomes-consistent",
+    "passed": true,
+    "detail": "reference run + 2 reruns; flaky []"
+   },
+   {
+    "id": "harbor-provenance",
+    "passed": true,
+    "detail": "commit and patch checksums match; 31 files, 0 changed"
+   },
+   {
+    "id": "harbor-reruns",
+    "passed": true,
+    "detail": "oracle rewards [1.0, 1.0, 1.0], nop rewards [0.0, 0.0]"
+   }
+  ],
+  "passed": true,
+  "harbor_runs": {
+   "oracle": 3,
+   "nop": 2
+  }
+ },
+ {
+  "task_id": "fastapi-template__F-f6518a8c7d__list-filter",
+  "commit": "77e550a73bb49dd2967622c5ed11bf7a49603c93",
+  "checks": [
+   {
+    "id": "commit-pinned",
+    "passed": true,
+    "detail": "fresh clone 77e550a73bb4 tree d307eca14f23 vs recorded d307eca14f23"
+   },
+   {
+    "id": "lockfiles",
+    "passed": true,
+    "detail": "3 lockfiles identical"
+   },
+   {
+    "id": "recipe-pinned",
+    "passed": true,
+    "detail": "2 base images, all by digest"
+   },
+   {
+    "id": "image-tag",
+    "passed": true,
+    "detail": "recomputed forgebench-env-fastapi-template:7ce4412897de vs recorded forgebench-env-fastapi-template:7ce4412897de; recipe text identical"
+   },
+   {
+    "id": "image-present",
+    "passed": true,
+    "detail": "local sha256:1da27a714386 vs recorded sha256:1da27a714386"
+   },
+   {
+    "id": "package-integrity",
+    "passed": true,
+    "detail": "schema, checksums and files OK"
+   },
+   {
+    "id": "reference-reapplies",
+    "passed": true,
+    "detail": "both patches apply to the fresh clone; test files byte-identical"
+   },
+   {
+    "id": "outcomes-consistent",
+    "passed": true,
+    "detail": "reference run + 2 reruns; flaky []"
+   },
+   {
+    "id": "harbor-provenance",
+    "passed": true,
+    "detail": "commit and patch checksums match; 31 files, 0 changed"
+   },
+   {
+    "id": "harbor-reruns",
+    "passed": true,
+    "detail": "oracle rewards [1.0, 1.0, 1.0], nop rewards [0.0, 0.0]"
+   }
+  ],
+  "passed": true,
+  "harbor_runs": {
+   "oracle": 3,
+   "nop": 2
+  }
+ },
+ {
+  "task_id": "petclinic__F-3cdb1d3fb7__crud-gap",
+  "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
+  "checks": [
+   {
+    "id": "commit-pinned",
+    "passed": true,
+    "detail": "fresh clone 500158f73241 tree 37586ef83808 vs recorded 37586ef83808"
+   },
+   {
+    "id": "lockfiles",
+    "passed": true,
+    "detail": "2 lockfiles identical"
+   },
+   {
+    "id": "recipe-pinned",
+    "passed": true,
+    "detail": "1 base images, all by digest"
+   },
+   {
+    "id": "image-tag",
+    "passed": true,
+    "detail": "recomputed forgebench-env-petclinic:81806fefceba vs recorded forgebench-env-petclinic:81806fefceba; recipe text identical"
+   },
+   {
+    "id": "image-present",
+    "passed": true,
+    "detail": "local sha256:425ed6d22fe7 vs recorded sha256:425ed6d22fe7"
+   },
+   {
+    "id": "package-integrity",
+    "passed": true,
+    "detail": "schema, checksums and files OK"
+   },
+   {
+    "id": "reference-reapplies",
+    "passed": true,
+    "detail": "both patches apply to the fresh clone; test files byte-identical"
+   },
+   {
+    "id": "outcomes-consistent",
+    "passed": true,
+    "detail": "reference run + 2 reruns; flaky []"
+   },
+   {
+    "id": "harbor-provenance",
+    "passed": true,
+    "detail": "commit and patch checksums match; 35 files, 0 changed"
+   },
+   {
+    "id": "harbor-reruns",
+    "passed": true,
+    "detail": "oracle rewards [1.0, 1.0, 1.0], nop rewards [0.0, 0.0]"
+   }
+  ],
+  "passed": true,
+  "harbor_runs": {
+   "oracle": 3,
+   "nop": 2
+  }
+ },
+ {
+  "task_id": "petclinic__F-919c01ccc4__csv-export",
+  "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
+  "checks": [
+   {
+    "id": "commit-pinned",
+    "passed": true,
+    "detail": "fresh clone 500158f73241 tree 37586ef83808 vs recorded 37586ef83808"
+   },
+   {
+    "id": "lockfiles",
+    "passed": true,
+    "detail": "2 lockfiles identical"
+   },
+   {
+    "id": "recipe-pinned",
+    "passed": true,
+    "detail": "1 base images, all by digest"
+   },
+   {
+    "id": "image-tag",
+    "passed": true,
+    "detail": "recomputed forgebench-env-petclinic:81806fefceba vs recorded forgebench-env-petclinic:81806fefceba; recipe text identical"
+   },
+   {
+    "id": "image-present",
+    "passed": true,
+    "detail": "local sha256:425ed6d22fe7 vs recorded sha256:425ed6d22fe7"
+   },
+   {
+    "id": "package-integrity",
+    "passed": true,
+    "detail": "schema, checksums and files OK"
+   },
+   {
+    "id": "reference-reapplies",
+    "passed": true,
+    "detail": "both patches apply to the fresh clone; test files byte-identical"
+   },
+   {
+    "id": "outcomes-consistent",
+    "passed": true,
+    "detail": "reference run + 2 reruns; flaky []"
+   },
+   {
+    "id": "harbor-provenance",
+    "passed": true,
+    "detail": "commit and patch checksums match; 35 files, 0 changed"
+   },
+   {
+    "id": "harbor-reruns",
+    "passed": true,
+    "detail": "oracle rewards [1.0, 1.0, 1.0], nop rewards [0.0, 0.0]"
+   }
+  ],
+  "passed": true,
+  "harbor_runs": {
+   "oracle": 3,
+   "nop": 2
+  }
+ },
+ {
+  "task_id": "petclinic__F-d148210fc1__uniqueness-rule",
+  "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
+  "checks": [
+   {
+    "id": "commit-pinned",
+    "passed": true,
+    "detail": "fresh clone 500158f73241 tree 37586ef83808 vs recorded 37586ef83808"
+   },
+   {
+    "id": "lockfiles",
+    "passed": true,
+    "detail": "2 lockfiles identical"
+   },
+   {
+    "id": "recipe-pinned",
+    "passed": true,
+    "detail": "1 base images, all by digest"
+   },
+   {
+    "id": "image-tag",
+    "passed": true,
+    "detail": "recomputed forgebench-env-petclinic:81806fefceba vs recorded forgebench-env-petclinic:81806fefceba; recipe text identical"
+   },
+   {
+    "id": "image-present",
+    "passed": true,
+    "detail": "local sha256:425ed6d22fe7 vs recorded sha256:425ed6d22fe7"
+   },
+   {
+    "id": "package-integrity",
+    "passed": true,
+    "detail": "schema, checksums and files OK"
+   },
+   {
+    "id": "reference-reapplies",
+    "passed": true,
+    "detail": "both patches apply to the fresh clone; test files byte-identical"
+   },
+   {
+    "id": "outcomes-consistent",
+    "passed": true,
+    "detail": "reference run + 2 reruns; flaky []"
+   },
+   {
+    "id": "harbor-provenance",
+    "passed": true,
+    "detail": "commit and patch checksums match; 36 files, 0 changed"
+   },
+   {
+    "id": "harbor-reruns",
+    "passed": true,
+    "detail": "oracle rewards [1.0, 1.0, 1.0], nop rewards [0.0, 0.0]"
+   }
+  ],
+  "passed": true,
+  "harbor_runs": {
+   "oracle": 3,
+   "nop": 2
+  }
+ },
+ {
+  "task_id": "flashnotes__F-0c48c077fe__crud-gap",
+  "commit": "4f0b0de337a6026e6a3f69a673909f07fd4c141d",
+  "checks": [
+   {
+    "id": "commit-pinned",
+    "passed": true,
+    "detail": "fresh clone 4f0b0de337a6 tree 7ed6df1594b6 vs recorded 7ed6df1594b6"
+   },
+   {
+    "id": "lockfiles",
+    "passed": true,
+    "detail": "2 lockfiles identical"
+   },
+   {
+    "id": "recipe-pinned",
+    "passed": true,
+    "detail": "2 base images, all by digest"
+   },
+   {
+    "id": "image-tag",
+    "passed": true,
+    "detail": "recomputed forgebench-env-flashnotes:651ba231c285 vs recorded forgebench-env-flashnotes:651ba231c285; recipe text identical"
+   },
+   {
+    "id": "image-present",
+    "passed": true,
+    "detail": "local sha256:52e56d2646fb vs recorded sha256:52e56d2646fb"
+   },
+   {
+    "id": "package-integrity",
+    "passed": true,
+    "detail": "schema, checksums and files OK"
+   },
+   {
+    "id": "reference-reapplies",
+    "passed": true,
+    "detail": "both patches apply to the fresh clone; test files byte-identical"
+   },
+   {
+    "id": "outcomes-consistent",
+    "passed": true,
+    "detail": "reference run + 2 reruns; flaky []"
+   },
+   {
+    "id": "harbor-provenance",
+    "passed": true,
+    "detail": "commit and patch checksums match; 47 files, 0 changed"
+   },
+   {
+    "id": "harbor-reruns",
+    "passed": true,
+    "detail": "oracle rewards [1.0, 1.0, 1.0, 1.0], nop rewards [0.0, 0.0, 0.0]"
+   }
+  ],
+  "passed": true,
+  "harbor_runs": {
+   "oracle": 4,
+   "nop": 3
+  }
+ }
+]

@@ -5,6 +5,11 @@
   forgebench intel query <out-dir> {symbol,callers,callees,endpoints,tests-for} [TEXT]
   forgebench discover run <intel-out> --repo <checkout> [--out DIR] [--limit N]
   forgebench discover validate <features.json or dir>
+  forgebench task generate|validate ...                          (Phase 4)
+  forgebench harbor export <package-or-dir>... --repo <checkout> [--repo ...] --out DIR
+  forgebench harbor validate <harbor-task-or-dir>... [--packages DIR] --jobs DIR [--negatives N]
+  forgebench eval run|report|ingest|list|annotate ...                (Phase 6)
+  forgebench bench report --features F --packages DIR --harbor-jobs DIR --eval-db DB --out DIR   (Phase 7)
 """
 
 from __future__ import annotations
@@ -128,8 +133,125 @@ def main(argv: list[str] | None = None) -> int:
     tv.add_argument("path")
     tv.set_defaults(fn=cmd_task_validate)
 
+    hb = sub.add_parser("harbor", help="Harbor 0.27 export and oracle validation (Phase 5; local only)")
+    hsub = hb.add_subparsers(dest="cmd", required=True)
+    he = hsub.add_parser("export", help="export accepted task packages as Harbor task directories")
+    he.add_argument("packages", nargs="+", help="package directories, or directories containing packages (batch)")
+    he.add_argument("--repo", action="append", required=True, help="checkout holding the packages' starting commit (repeatable)")
+    he.add_argument("--out", required=True)
+    he.add_argument("--overwrite", action="store_true")
+    he.set_defaults(fn=cmd_harbor_export)
+    hv = hsub.add_parser("validate", help="harbor lint + oracle (reward 1) + nop (reward 0) + negative checks (reward 0)")
+    hv.add_argument("tasks", nargs="+", help="Harbor task directories, or directories containing them")
+    hv.add_argument("--packages", help="directory of the source ForgeBench packages (enables the negative checks)")
+    hv.add_argument("--jobs", required=True, help="directory for Harbor job output and validation reports")
+    hv.add_argument("--negatives", type=int, default=None, help="at most N negative checks per task (0 = none; default all)")
+    hv.set_defaults(fn=cmd_harbor_validate)
+
+    ev = sub.add_parser("eval", help="agent evaluation and difficulty calibration through Harbor (Phase 6)")
+    esub = ev.add_subparsers(dest="cmd", required=True)
+    er = esub.add_parser("run", help="run an experiment file through Harbor and record it in the results database")
+    er.add_argument("experiment", help="experiment TOML (see configs/experiments/)")
+    er.add_argument("--resume", help="experiment id to resume (re-ingests finished jobs, resumes unfinished ones)")
+    er.add_argument("--plan", action="store_true", help="only print the Harbor job configs that would run")
+    er.add_argument("--report", help="write reports to this directory afterwards")
+    er.set_defaults(fn=cmd_eval_run)
+    eg = esub.add_parser("ingest", help="record an existing Harbor job directory under an experiment file's agents")
+    eg.add_argument("experiment", help="experiment TOML whose agents the job used")
+    eg.add_argument("job_dir")
+    eg.add_argument("--id", help="experiment id to store under (default: <name>@ingest-<job name>)")
+    eg.set_defaults(fn=cmd_eval_ingest)
+    ep = esub.add_parser("report", help="metrics, calibration, failure analysis, feedback -> Markdown + JSON")
+    ep.add_argument("db", help="results database (SQLite)")
+    ep.add_argument("--experiment", action="append", help="experiment id (repeatable; default: all)")
+    ep.add_argument("--out", required=True)
+    ep.add_argument("--settings", help="TOML overriding [calibration] / [feedback] for this report")
+    ep.set_defaults(fn=cmd_eval_report)
+    el = esub.add_parser("list", help="experiments in a results database")
+    el.add_argument("db")
+    el.set_defaults(fn=cmd_eval_list)
+    ea = esub.add_parser("annotate", help="add a manual failure label to a trial (e.g. architecture)")
+    ea.add_argument("db")
+    ea.add_argument("trial_id")
+    ea.add_argument("category")
+    ea.add_argument("--note", default="")
+    ea.add_argument("--author", default="")
+    ea.set_defaults(fn=cmd_eval_annotate)
+
+    bb = sub.add_parser("bench", help="dataset and benchmark quality report (Phase 7)")
+    bsub = bb.add_subparsers(dest="cmd", required=True)
+    br = bsub.add_parser("report", help="funnel, validity, reference, regression, mutation, Harbor, diversity, agents")
+    br.add_argument("--features", action="append", default=[], help="Phase 3 features.json (repeatable)")
+    br.add_argument("--packages", action="append", default=[], help="directory of task packages (repeatable)")
+    br.add_argument("--harbor-jobs", action="append", default=[], help="directory of harbor validate jobs (repeatable)")
+    br.add_argument("--eval-db", action="append", default=[], help="evaluation results database (repeatable)")
+    br.add_argument("--experiment", action="append", help="limit agent results to these experiment ids")
+    br.add_argument("--out", required=True)
+    br.set_defaults(fn=cmd_bench_report)
+    bp = bsub.add_parser("repro", help="reproducibility audit: recompute every pin of accepted packages from fresh clones")
+    bp.add_argument("packages", nargs="+", help="package directories, or directories containing packages")
+    bp.add_argument("--repo", action="append", required=True, help="checkout holding the pinned commits (repeatable)")
+    bp.add_argument("--harbor-tasks", action="append", default=[], help="directory of exported Harbor tasks")
+    bp.add_argument("--harbor-jobs", action="append", default=[], help="directory of harbor validate jobs")
+    bp.add_argument("--eval-db", action="append", default=[], help="evaluation results database")
+    bp.add_argument("--out", required=True)
+    bp.set_defaults(fn=cmd_bench_repro)
+
     a = p.parse_args(argv)
     return a.fn(a)
+
+
+def _expand(paths, marker: str) -> list[Path]:
+    out = []
+    for p in map(Path, paths):
+        if (p / marker).exists():
+            out.append(p)
+        elif p.is_dir():
+            out += sorted(d for d in p.iterdir() if (d / marker).exists())
+    return out
+
+
+def cmd_harbor_export(a) -> int:
+    from .harbor.exporter import ExportError, export
+    status = 0
+    pkgs = _expand(a.packages, "task.json")
+    if not pkgs:
+        print("no task packages found")
+        return 1
+    exported = 0
+    for d in pkgs:
+        doc = json.loads((d / "task.json").read_text("utf-8"))
+        if doc.get("verdict") != "accepted":
+            print(f"{d.name}: skipped ({doc.get('verdict')})")
+            continue
+        try:
+            meta = export(d, [Path(r) for r in a.repo], Path(a.out), overwrite=a.overwrite)
+            v = meta["validation"]["required_tests"]
+            print(f"{d.name}: exported ({v['feature']} feature + {v['regression']} regression tests)")
+            exported += 1
+        except ExportError as e:
+            print(f"{d.name}: FAILED {e}")
+            status = 1
+    if exported == 0 and status == 0:
+        print("nothing exported: no accepted package among the inputs")
+        return 2
+    return status
+
+
+def cmd_harbor_validate(a) -> int:
+    from .harbor.oracle import validate
+    status = 0
+    rows = []
+    for t in _expand(a.tasks, "task.toml"):
+        pkg = Path(a.packages) / t.name if a.packages else None
+        rep = validate(t, pkg if pkg and pkg.exists() else None, Path(a.jobs), negatives=a.negatives)
+        rows.append(rep)
+        status |= 0 if rep["valid"] else 2
+    for r in rows:
+        neg = [n.get("reward") for n in r["negatives"]]
+        print(f"{r['task']}: {'VALID' if r['valid'] else 'INVALID'}  lint={r['checks']['lint']} "
+              f"oracle={r['oracle']['reward']} nop={r['nop']['reward']} negatives={neg}")
+    return status
 
 
 def cmd_task_generate(a) -> int:
@@ -140,6 +262,29 @@ def cmd_task_generate(a) -> int:
         print(f"{doc['task_id']}: {doc['verdict']}" + (f" (failed: {', '.join(doc['failed_checks'])})" if doc.get("failed_checks") else ""))
         status |= 0 if doc["verdict"] == "accepted" else 2
     return status
+
+
+def cmd_bench_report(a) -> int:
+    from .benchmark.report import collect, summarise, write
+    data = collect([Path(x) for x in a.features], [Path(x) for x in a.packages], [Path(x) for x in a.harbor_jobs],
+                   [Path(x) for x in a.eval_db], a.experiment)
+    s = summarise(data)
+    write(Path(a.out), data, s)
+    f = s["funnel"]
+    print(f"discovered {f['discovered']}, attempted {f['attempted']}, accepted {f['accepted']}, "
+          f"Harbor-valid {f['harbor_valid']} -> {Path(a.out) / 'report.md'}")
+    return 0
+
+
+def cmd_bench_repro(a) -> int:
+    from .benchmark.repro import audit, write
+    res = audit([Path(x) for x in a.packages], [Path(x) for x in a.repo], [Path(x) for x in a.harbor_tasks],
+                [Path(x) for x in a.harbor_jobs], [Path(x) for x in a.eval_db])
+    write(Path(a.out), res)
+    bad = [r["task_id"] for r in res if not r["passed"]]
+    print(f"{len(res)} accepted packages audited, {len(res) - len(bad)} reproducible"
+          + (f"; failing: {bad}" if bad else "") + f" -> {Path(a.out) / 'repro.md'}")
+    return 1 if bad else 0
 
 
 def cmd_task_validate(a) -> int:
@@ -170,6 +315,75 @@ def cmd_discover_validate(a) -> int:
     if not errs:
         print("features valid:", p)
     return 1 if errs else 0
+
+
+def cmd_eval_run(a) -> int:
+    from .evaluation import config, orchestrator
+    exp = config.load(a.experiment)
+    if a.plan:
+        config.check_policy(exp)
+        tasks = exp.task_dirs()
+        jobs = orchestrator.plan_jobs(exp, f"{exp.name}@plan", tasks, Path("<controls>"))
+        print(json.dumps(jobs, indent=1))
+        n = sum(len(j["config"]["tasks"]) * len(j["config"]["agents"]) * j["config"]["n_attempts"] for j in jobs)
+        print(f"{len(jobs)} Harbor job(s), {n} trials")
+        return 0
+    exp_id = orchestrator.run_experiment(exp, resume=a.resume)
+    if a.report:
+        from .evaluation import reports, store
+        rep = reports.build(store.connect(exp.db), [exp_id])
+        for p in reports.write(rep, Path(a.report)):
+            print("wrote", p)
+    return 0
+
+
+def cmd_eval_ingest(a) -> int:
+    from .evaluation import config, orchestrator, store
+    exp = config.load(a.experiment)
+    job_dir = Path(a.job_dir)
+    hcfg = json.loads((job_dir / "config.json").read_text("utf-8"))
+    ids = {}
+    for spec in exp.agents:
+        for c in hcfg.get("agents") or []:
+            if (c.get("import_path") or c.get("name")) == spec.label and (c.get("model_name") or None) == spec.model:
+                ids[orchestrator.agent_key(c)] = spec.id
+    exp_id = a.id or f"{exp.name}@ingest-{job_dir.name}"
+    db = store.connect(exp.db)
+    store.put_experiment(db, exp_id, exp.name, f"ingested from {job_dir}", "", exp.raw,
+                         orchestrator.provenance(exp), status="ingested")
+    for spec in exp.agents:
+        store.put_agent(db, exp_id, spec)
+    n = orchestrator.ingest_job(db, exp_id, job_dir, ids, {}, hcfg)
+    store.number_attempts(db, exp_id)
+    print(f"{exp_id}: {n} trials ingested into {exp.db}")
+    return 0
+
+
+def cmd_eval_report(a) -> int:
+    import tomllib
+    from .evaluation import reports, store
+    settings = tomllib.loads(Path(a.settings).read_text("utf-8")) if a.settings else None
+    rep = reports.build(store.connect(a.db), a.experiment, settings)
+    for p in reports.write(rep, Path(a.out)):
+        print("wrote", p)
+    return 0
+
+
+def cmd_eval_list(a) -> int:
+    from .evaluation import store
+    db = store.connect(a.db)
+    for r in db.execute("SELECT e.experiment_id, e.status, e.started_at, COUNT(t.trial_id) n FROM experiments e "
+                        "LEFT JOIN trials t ON t.experiment_id=e.experiment_id GROUP BY e.experiment_id "
+                        "ORDER BY e.started_at"):
+        print(f"{r['experiment_id']}  {r['status']}  {r['n']} trials")
+    return 0
+
+
+def cmd_eval_annotate(a) -> int:
+    from .evaluation import store
+    store.annotate(store.connect(a.db), a.trial_id, a.category, a.note, a.author)
+    print("annotated", a.trial_id, a.category)
+    return 0
 
 
 if __name__ == "__main__":

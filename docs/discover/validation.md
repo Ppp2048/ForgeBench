@@ -122,3 +122,10 @@ Rejections: 1 rejection (nestjs email notification: R1 + R5), and it was correct
   was attempted; that belongs to later phases.
 - Product value is judged informally. The "debatable" marks above are reviewer judgement, not engine
   output.
+
+## Phase 7: an unfamiliar repository
+
+0010aor/FlashNotes at `4f0b0de337a6` (FastAPI + SQLModel + Postgres, a `backend/src/<domain>/` layout) was
+analysed with no code changes to this stage. Its manifest and features were byte-identical across two independent
+runs: 19 endpoints, 6 ORM models, 130 tests; 25 candidates, 12 selected. See
+[docs/competition/results.md](../competition/results.md#flashnotes).

@@ -198,3 +198,10 @@ D:\sideproject\ForgeBench\.venv\Scripts\forgebench.exe intel analyze https://git
 ```powershell
 D:\sideproject\ForgeBench\.venv\Scripts\python.exe D:\sideproject\ForgeBench\scripts\spot_check.py out\nestjs out\nestjs\_work\checkout --json out\nestjs\spot_check.json
 ```
+
+## Phase 7: an unfamiliar repository
+
+0010aor/FlashNotes at `4f0b0de337a6` (FastAPI + SQLModel + Postgres, a `backend/src/<domain>/` layout) was
+analysed with no code changes to this stage. Its manifest and features were byte-identical across two independent
+runs: 19 endpoints, 6 ORM models, 130 tests; 25 candidates, 12 selected. See
+[docs/competition/results.md](../competition/results.md#flashnotes).
