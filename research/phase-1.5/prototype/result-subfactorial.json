@@ -1,0 +1,62 @@
+{
+ "repo": "D:\\sideproject\\tool-builds\\phase15\\repos\\more-itertools",
+ "base": "0c48044a70bae53fed919526bb1229d459a3e496",
+ "feature": "504b087128d853d7b2cc6478237626e585514935",
+ "tests": [
+  "tests/test_more.py"
+ ],
+ "select": null,
+ "image": "forgebench-proto-py312:1",
+ "image_id": "sha256:c0cffcab90df84026f8d0171152f240a60efe7454f6a4c1365f6e8e16532b2f9",
+ "host": "Windows-11-10.0.26300-SP0",
+ "runs": 3,
+ "base_exit_codes": [
+  1,
+  1,
+  1
+ ],
+ "feature_exit_codes": [
+  0,
+  0,
+  0
+ ],
+ "seconds": [
+  [
+   50.71,
+   65.14
+  ],
+  [
+   73.55,
+   61.21
+  ],
+  [
+   71.74,
+   64.61
+  ]
+ ],
+ "commands": {
+  "base": "docker run --rm --network none -v D:\\sideproject\\tool-builds\\phase15\\runs\\subfactorial\\base:/repo:ro -v D:\\sideproject\\tool-builds\\phase15\\runs\\subfactorial\\out:/out forgebench-proto-py312:1 python -m pytest -p no:cacheprovider -q --junitxml=/out/base-0.xml tests/test_more.py",
+  "feature": "docker run --rm --network none -v D:\\sideproject\\tool-builds\\phase15\\runs\\subfactorial\\feature:/repo:ro -v D:\\sideproject\\tool-builds\\phase15\\runs\\subfactorial\\out:/out forgebench-proto-py312:1 python -m pytest -p no:cacheprovider -q --junitxml=/out/feature-0.xml tests/test_more.py"
+ },
+ "FAIL_TO_PASS": [
+  {
+   "test": "tests.test_more.TestSubfactorial::test_error_cases",
+   "base": "failure",
+   "base_message": "AttributeError: module 'more_itertools' has no attribute 'subfactorial'"
+  },
+  {
+   "test": "tests.test_more.TestSubfactorial::test_oeis_baseline",
+   "base": "failure",
+   "base_message": "AttributeError: module 'more_itertools' has no attribute 'subfactorial'"
+  },
+  {
+   "test": "tests.test_more.TestSubfactorial::test_vs_derangements",
+   "base": "failure",
+   "base_message": "AttributeError: module 'more_itertools' has no attribute 'subfactorial'"
+  }
+ ],
+ "PASS_TO_PASS_count": 582,
+ "other": [],
+ "unstable_across_runs": [],
+ "verdict": "VALID"
+}

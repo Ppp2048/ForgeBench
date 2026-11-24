@@ -1,0 +1,36 @@
+{
+ "repo": "D:\\sideproject\\tool-builds\\phase15\\repos\\more-itertools",
+ "base": "ca21d8be1b24c42c3c9549a9544cf04587741e74",
+ "feature": "619eaed83b632ea648ee4fb9186c3092d0d45c7f",
+ "tests": [
+  "tests/test_more.py",
+  "tests/test_recipes.py"
+ ],
+ "select": null,
+ "image": "forgebench-proto-py312:1",
+ "image_id": "sha256:c0cffcab90df84026f8d0171152f240a60efe7454f6a4c1365f6e8e16532b2f9",
+ "host": "Windows-11-10.0.26300-SP0",
+ "runs": 1,
+ "base_exit_codes": [
+  0
+ ],
+ "feature_exit_codes": [
+  0
+ ],
+ "seconds": [
+  [
+   84.54,
+   61.28
+  ]
+ ],
+ "commands": {
+  "base": "docker run --rm --network none -v D:\\sideproject\\tool-builds\\phase15\\runs\\move-refactor\\base:/repo:ro -v D:\\sideproject\\tool-builds\\phase15\\runs\\move-refactor\\out:/out forgebench-proto-py312:1 python -m pytest -p no:cacheprovider -q --junitxml=/out/base-0.xml tests/test_more.py tests/test_recipes.py",
+  "feature": "docker run --rm --network none -v D:\\sideproject\\tool-builds\\phase15\\runs\\move-refactor\\feature:/repo:ro -v D:\\sideproject\\tool-builds\\phase15\\runs\\move-refactor\\out:/out forgebench-proto-py312:1 python -m pytest -p no:cacheprovider -q --junitxml=/out/feature-0.xml tests/test_more.py tests/test_recipes.py"
+ },
+ "FAIL_TO_PASS": [],
+ "PASS_TO_PASS_count": 715,
+ "other": [],
+ "unstable_across_runs": [],
+ "test_patch_lines": 0,
+ "verdict": "INVALID"
+}
