@@ -26,11 +26,12 @@ import re
 import shlex
 import shutil
 import tempfile
+import tomllib
 from importlib import resources
 from pathlib import Path
 
 from ..tasks import package as fbpackage
-from . import EXPORTER_VERSION, HARBOR_API_VERSION, HARBOR_TASK_SCHEMA_VERSION, HARBOR_VERSION
+from . import EXPORTER_VERSION, HARBOR_API_VERSION, HARBOR_TASK_SCHEMA_VERSION, HARBOR_VERSION, TRACK1_HARBOR_VERSION
 from . import environment as envgen
 
 AGENT_TIMEOUT = 3600
@@ -198,24 +199,47 @@ def upstream_license(tree: Path) -> Path | None:
 
 
 # --------------------------------------------------------------------------- export
-def export(package_dir: Path, repos: list[Path], out: Path, *, overwrite: bool = False) -> dict:
+def export(package_dir: Path, repos: list[Path], out: Path, *, overwrite: bool = False, track1: bool = False) -> dict:
     pkg = Package(package_dir)
     checkout = find_checkout(pkg, repos)
     stack = envgen.Stack(pkg.env, pkg.dockerfile)
     dest = Path(out) / pkg.task_id
-    if dest.exists():
-        if not overwrite:
-            raise ExportError(f"{dest} exists (use --overwrite)")
-        shutil.rmtree(dest)
+    if dest.exists() and not overwrite:
+        raise ExportError(f"{dest} exists (use --overwrite)")
     with tempfile.TemporaryDirectory(prefix="fb-harbor-") as tmp:
         tmp = Path(tmp)
         tree = tmp / "tree"
         envgen.export_tree(checkout, pkg.commit, tree)
-        _assemble(pkg, stack, tree, dest, tmp)
+        exp = expected_tests(pkg)
+        license_id = _track1_license(pkg, stack, tree, exp) if track1 else None
+        if dest.exists():
+            shutil.rmtree(dest)
+        _assemble(pkg, stack, tree, dest, tmp, exp, license_id)
     return json.loads((dest / "forgebench.json").read_text("utf-8"))
 
 
-def _assemble(pkg: Package, stack: envgen.Stack, tree: Path, dest: Path, tmp: Path) -> None:
+def _track1_license(pkg: Package, stack: envgen.Stack, tree: Path, expected: list[tuple[str, str]]) -> str:
+    if ((pkg.doc["repository"]["url"] or "").removesuffix(".git") != "https://github.com/pallets/click"
+            or stack.name != "python-uv" or not re.fullmatch(r"[0-9a-f]{40}", pkg.commit)):
+        raise ExportError("Track 1 export requires a pinned pallets/click Python package")
+    manifest = tree / "pyproject.toml"
+    license_id = tomllib.loads(manifest.read_text("utf-8")).get("project", {}).get("license") if manifest.is_file() else None
+    if license_id != "BSD-3-Clause" or not upstream_license(tree):
+        raise ExportError("Track 1 export requires the Click BSD-3-Clause license and its upstream notice")
+    base_path = pkg.dir / "validation/runs/base-with-tests/results.json"
+    base = json.loads(base_path.read_text("utf-8")) if base_path.is_file() else {}
+    feature_ids = [test for kind, test in expected if kind == "feature"]
+    if not all(base.get("results", {}).get(test, {}).get("outcome") == "failed" for test in feature_ids):
+        raise ExportError("Track 1 requires each graded feature test to report a failure on the baseline")
+    regressions = {test for kind, test in expected if kind == "regression"}
+    p2p = json.loads((pkg.dir / "validation/pass_to_pass.json").read_text("utf-8"))
+    if not regressions or regressions != set(p2p):
+        raise ExportError("Track 1 regression tests must match the original passing suite")
+    return license_id
+
+
+def _assemble(pkg: Package, stack: envgen.Stack, tree: Path, dest: Path, tmp: Path,
+              exp: list[tuple[str, str]], license_id: str | None) -> None:
     tid = pkg.task_id
     # environment ------------------------------------------------------------------------------------
     env_dir = dest / "environment"
@@ -239,7 +263,13 @@ def _assemble(pkg: Package, stack: envgen.Stack, tree: Path, dest: Path, tmp: Pa
     # verifier ---------------------------------------------------------------------------------------
     tests = dest / "tests"
     stack.deps_context(tree, tests / "deps")
-    _write(tests / "Dockerfile", envgen.verifier_dockerfile(stack, tid))
+    track1 = license_id is not None
+    verifier_dockerfile = envgen.verifier_dockerfile(stack, tid)
+    if track1:
+        for filename, kind in (("fail_to_pass.json", "feature"), ("pass_to_pass.json", "regression")):
+            _write(tests / filename, json.dumps([test for k, test in exp if k == kind], indent=2) + "\n")
+        verifier_dockerfile += "COPY fail_to_pass.json pass_to_pass.json /tests/\n"
+    _write(tests / "Dockerfile", verifier_dockerfile)
     if comp:
         _write(tests / "docker-compose.yaml", comp)
     fb = tests / "forgebench"
@@ -249,17 +279,20 @@ def _assemble(pkg: Package, stack: envgen.Stack, tree: Path, dest: Path, tmp: Pa
     for rel in pkg.doc["tests"]["files"]:
         (fb / "feature" / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(pkg.dir / "tests" / rel, fb / "feature" / rel)
-    exp = expected_tests(pkg)
-    _write(fb / "expected.tsv", "".join(f"{k}\t{t}\n" for k, t in exp))
+    if not track1:
+        _write(fb / "expected.tsv", "".join(f"{k}\t{t}\n" for k, t in exp))
     if stack.grader == "python":
         _write(fb / "evaluate.py", _tpl("evaluate.py"))
         grader = "python /tests/forgebench/evaluate.py"
+        if track1:
+            _write(fb / "evaluate_track1.py", _tpl("evaluate_track1.py"))
+            grader = "python /tests/forgebench/evaluate_track1.py"
     else:
         _write(fb / "Evaluate.java", _tpl("Evaluate.java"))
         grader = "java /tests/forgebench/Evaluate.java"
     out_dir = "/logs/verifier/forgebench"
     suite = stack.suite_command(pkg.doc["commands"]["full_suite"], out_dir)
-    test_sh = (_tpl("test.sh").replace("@@TASK_ID@@", tid)
+    test_sh = (_tpl("test_track1.sh" if track1 else "test.sh").replace("@@TASK_ID@@", tid)
                .replace("@@TEST_ROOTS@@", " ".join(shlex.quote(r) for r in stack.test_roots))
                .replace("@@CLEANUP@@", " ".join(shlex.quote(c) for c in stack.cleanup))
                .replace("@@SUITE_TIMEOUT@@", str(SUITE_TIMEOUT[stack.name]))
@@ -277,6 +310,11 @@ def _assemble(pkg: Package, stack: envgen.Stack, tree: Path, dest: Path, tmp: Pa
     # instruction, config, metadata ------------------------------------------------------------------
     _write(dest / "instruction.md", instruction(pkg, stack))
     meta = _metadata(pkg, stack, exp, lic)
+    if track1:
+        meta["harbor"] = {"version": TRACK1_HARBOR_VERSION, "schema_version": HARBOR_TASK_SCHEMA_VERSION,
+                          "contract": "india-track1"}
+        meta["environment"]["network_mode"] = "no-network"
+        meta["license"]["spdx"] = license_id
     _write(dest / "task.toml", _task_toml(pkg, stack, meta))
     _write(dest / "README.md", _readme(pkg, stack, meta))
     files = sorted(p for p in dest.rglob("*") if p.is_file())
@@ -324,6 +362,7 @@ def _metadata(pkg: Package, stack: envgen.Stack, exp: list, lic: Path | None) ->
 
 def _task_toml(pkg: Package, stack: envgen.Stack, meta: dict) -> str:
     f = pkg.doc["feature"]
+    network = meta["environment"]["network_mode"]
     L = [f"# Harbor task generated by ForgeBench from package {pkg.task_id}.",
          f'schema_version = "{HARBOR_TASK_SCHEMA_VERSION}"', "",
          "[[artifacts]]", f'source = "{envgen.APP}"',
@@ -340,13 +379,19 @@ def _task_toml(pkg: Package, stack: envgen.Stack, meta: dict) -> str:
          f"spec_review = {_toml_str(meta['governance']['spec_review'])}",
          f"distribution = {_toml_str(meta['governance']['distribution'])}",
          f"exporter = {_toml_str('forgebench-harbor ' + EXPORTER_VERSION)}",
-         f"harbor_version = {_toml_str(HARBOR_VERSION)}", "",
-         "[agent]", f"timeout_sec = {float(AGENT_TIMEOUT)}", f'user = "{envgen.AGENT_USER}"', "",
+         f"harbor_version = {_toml_str(meta['harbor']['version'])}"]
+    if "spdx" in meta["license"]:
+        L.extend([
+            f"base_commit = {_toml_str(pkg.commit)}",
+            f"license = {_toml_str(meta['license']['spdx'])}",
+            'contract = "india-track1"',
+        ])
+    L += ["", "[agent]", f"timeout_sec = {float(AGENT_TIMEOUT)}", f'user = "{envgen.AGENT_USER}"', "",
          "[environment]", f"build_timeout_sec = {float(BUILD_TIMEOUT)}", 'os = "linux"', f"cpus = {CPUS}",
-         f"memory_mb = {MEMORY_MB}", f'network_mode = "{NETWORK_MODE}"', f'workdir = "{envgen.APP}"', "",
+         f"memory_mb = {MEMORY_MB}", f'network_mode = "{network}"', f'workdir = "{envgen.APP}"', "",
          "[verifier]", f"timeout_sec = {float(VERIFIER_TIMEOUT[stack.name])}", 'environment_mode = "separate"', "",
          "[verifier.environment]", f"build_timeout_sec = {float(BUILD_TIMEOUT)}", 'os = "linux"', f"cpus = {CPUS}",
-         f"memory_mb = {MEMORY_MB}", f'network_mode = "{NETWORK_MODE}"', f'workdir = "{envgen.APP}"', ""]
+         f"memory_mb = {MEMORY_MB}", f'network_mode = "{network}"', f'workdir = "{envgen.APP}"', ""]
     return "\n".join(L)
 
 
@@ -366,6 +411,8 @@ def _notice(pkg: Package, lic: Path | None, files: list[str]) -> str:
 
 def _readme(pkg: Package, stack: envgen.Stack, meta: dict) -> str:
     v = meta["validation"]
+    scoring = ("regression tests (any failure forces 0, otherwise reward is the feature pass fraction)"
+               if meta["harbor"].get("contract") else "regression tests (reward 1 only when all pass)")
     return "\n".join([
         f"# {pkg.doc['spec']['title']}", "",
         f"Harbor task generated by ForgeBench from validated package `{pkg.task_id}`.", "",
@@ -374,7 +421,7 @@ def _readme(pkg: Package, stack: envgen.Stack, meta: dict) -> str:
         f"- ForgeBench validation: accepted; mutation score {v['mutation_score']}, semantic defects killed "
         f"{v['semantic_killed']}, {v['fail_to_pass']} fail-to-pass tests",
         f"- Graded by {v['required_tests']['feature']} feature tests and {v['required_tests']['regression']} "
-        "regression tests (reward 1 only when all pass)",
+        + scoring,
         f"- Environment: profile `{stack.name}`, base images pinned by digest: " + ", ".join(f"`{b}`" for b in stack.base_images()),
         f"- Specification review: {meta['governance']['spec_review']}; distribution: {meta['governance']['distribution']}",
         "", "## Layout", "",

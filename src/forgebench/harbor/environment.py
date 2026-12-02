@@ -19,6 +19,8 @@ import subprocess
 import tarfile
 from pathlib import Path
 
+from ..tasks.profiles import UV_EDITABLE_INSTALL
+
 AGENT_USER = "agent"
 APP = "/app"
 
@@ -138,6 +140,8 @@ def agent_dockerfile(stack: Stack, task_id: str) -> str:
               _env_line({**stack.test_env, "CI": "1"}).rstrip("\n"),
               f"WORKDIR {APP}",
               f"COPY --chown={AGENT_USER}:{AGENT_USER} app/ {APP}/"]
+    if stack.env["profile"].get("editable_project"):
+        lines.append(f"RUN {UV_EDITABLE_INSTALL}")
     return "\n".join(x for x in lines if x is not None) + "\n"
 
 

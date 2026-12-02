@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ForgeBench | Judge Console</title>
+<style>
+  :root{color-scheme:dark;--ink:#0b0f14;--panel:#111820;--line:#27333f;--soft:#9aabbc;--white:#f0f5fa;--mint:#8ef4d4;--amber:#f7ce87;--rose:#f4a7a8;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ink);color:var(--white);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  button,input{font:inherit}
+  a{color:var(--mint)}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  :focus-visible{outline:2px solid var(--mint);outline-offset:4px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .skip{position:fixed;top:10px;left:10px;z-index:2;transform:translateY(-160%);padding:10px 15px;background:var(--ink);border:1px solid var(--mint)}
+  .skip:focus{transform:none}
+  .shell{width:min(100% - 72px,1260px);margin-inline:auto}
+  header{border-bottom:1px solid var(--line)}
+  .top{min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:760;letter-spacing:-.02em;font-size:17px}
+  .mark{height:30px;width:30px;border:1px solid #487465;border-radius:8px;display:grid;place-items:center;background:#182b28;color:var(--mint);font:700 16px var(--mono)}
+  .top-meta,.eyebrow,.meta-label{font:650 11px/1.55 var(--mono);letter-spacing:.10em;text-transform:uppercase;color:var(--soft)}
+  .top-meta{display:flex;align-items:center;gap:8px;text-align:right}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mint);flex:none}
+  main{padding:28px 0 22px}
+  .hero{position:relative;isolation:isolate;overflow:hidden;border:1px solid #324450;border-radius:15px;background:radial-gradient(ellipse at 88% 20%,#162f2c 0%,transparent 64%),linear-gradient(110deg,#121a24,#10191e)}
+  .hero:before{content:"";position:absolute;z-index:-1;inset:0;opacity:.29;background-image:linear-gradient(to right,#3b665c 1px,transparent 1px),linear-gradient(to bottom,#3b665c 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(to left,#000,transparent 59%);pointer-events:none}
+  .hero-main{padding:22px 30px 20px;display:grid;grid-template-columns:1.05fr 1fr;gap:28px;align-items:center}
+  .eyebrow{margin:0 0 8px;color:var(--mint)}
+  h1,h2,h3,p,dl,dd{margin:0}
+  h1{font-size:clamp(38px,5.25vw,71px);font-weight:730;line-height:1.01;letter-spacing:-.057em}
+  .subtitle{color:#b2c3d0;max-width:40ch;margin-top:14px}
+  .metrics{display:grid;grid-template-columns:1.32fr .85fr .84fr;align-items:end;gap:16px}
+  .metric{display:flex;flex-direction:column;border-left:1px solid #365047;padding-left:15px;padding-bottom:3px}
+  .metric dd{order:-1;font:660 clamp(30px,4.15vw,54px)/.95 var(--mono);letter-spacing:-.10em;margin-bottom:9px;color:var(--white);white-space:nowrap}
+  .metric.primary dd{font-size:clamp(44px,6.6vw,90px);color:var(--mint)}
+  .metric dt{font-size:12px;color:#b7c8d3;line-height:1.25}
+  .hero-foot{display:flex;align-items:center;gap:8px 17px;flex-wrap:wrap;padding:11px 30px;border-top:1px solid #2a403f;background:#0e161ba8;font-size:12px}
+  .hero-foot code{overflow-wrap:anywhere;color:#d6e6ea}
+  .hero-foot .base{color:var(--soft)}
+  .hero-foot .clearance{margin-left:auto;color:#debd87;font:600 10px/1.45 var(--mono);letter-spacing:.045em;text-transform:uppercase}
+  .workspace{display:grid;grid-template-columns:258px minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+  .rail,.inspector,.scoring{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+  .rail{padding:15px 12px}
+  fieldset{min-inline-size:0;border:0;padding:0;margin:0}
+  legend{margin:0 0 7px;padding:0 6px}
+  .choices{display:grid;gap:4px}
+  .choice{display:grid;grid-template-columns:23px minmax(0,1fr) auto;gap:6px;align-items:center;border:1px solid transparent;border-radius:7px;min-height:53px;padding:7px 6px;cursor:pointer}
+  .choice:hover{background:#1a242e}
+  .choice:has(input:checked){background:#182a2b;border-color:#3a625d}
+  .choice:has(input:focus-visible){outline:2px solid var(--mint);outline-offset:1px}
+  .choice input{margin:0;width:17px;height:17px;accent-color:#64e6be}
+  .choice strong{display:block;font-size:13px;font-weight:680}
+  .choice small{display:block;color:#a4b5c2;font:11px/1.6 var(--mono)}
+  .rail-count{font:11px var(--mono);color:#a4b5c2;text-align:center;white-space:nowrap}
+  .inspector{min-width:0;overflow:hidden}
+  .inspect-head{position:relative;padding:20px 22px 16px;border-bottom:1px solid var(--line)}
+  .inspect-kicker{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .token{color:var(--mint);font:650 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.035em}
+  .inspect-head h2{font-size:clamp(25px,3vw,40px);line-height:1.1;letter-spacing:-.05em;margin-bottom:7px}
+  .inspect-head p{color:#b0c0cc;max-width:66ch;font-size:14px}
+  .inspect-body{display:grid;grid-template-columns:minmax(180px,.73fr) minmax(0,1.38fr)}
+  .criteria{padding:16px 18px 19px 22px;border-right:1px solid var(--line)}
+  .criteria ol{padding:0;margin:8px 0 0;list-style:none;display:grid;gap:11px}
+  .criteria li{display:grid;grid-template-columns:30px 1fr;gap:6px;font-size:13px;line-height:1.45;color:#dce5ec}
+  .criteria li code{color:var(--mint);font-size:10px;margin-top:2px}
+  .trials{padding:16px 17px 15px;min-width:0}
+  .trial-label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px}
+  .trial-label span{font:11px var(--mono);color:var(--soft);white-space:nowrap}
+  table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}
+  th,td{text-align:left;vertical-align:middle;border-bottom:1px solid var(--line)}
+  th{color:var(--soft);font-weight:600;padding:5px 4px}
+  td{padding:6px 4px}
+  th:first-child,td:first-child{padding-left:0;width:auto}
+  th:nth-child(2),td:nth-child(2){width:90px;text-align:right}
+  th:last-child,td:last-child{width:55px;text-align:right;padding-right:0}
+  .trial-name{display:block;font-weight:650;line-height:1.26}
+  .trial-id{display:block;color:var(--soft);font:10px/1.3 var(--mono);overflow-wrap:anywhere}
+  .counts{font:11px var(--mono);white-space:nowrap;color:#c3d3df}
+  .badge{font:700 12px/1 var(--mono);display:inline-block;min-width:37px;text-align:center;border:1px solid #495969;border-radius:5px;padding:5px 4px;color:#dbe6ee;background:#202b35}
+  .full{color:var(--mint);border-color:#3f6d60;background:#182e29}
+  .partial{color:var(--amber);border-color:#806540;background:#352c21}
+  .regressed .counts{color:var(--rose)}
+  .note{border-left:2px solid #5c9786;margin-top:10px;padding:2px 0 2px 9px;color:#b5c6d2;font-size:12px}
+  .note[hidden]{display:none}
+  details{border-top:1px solid var(--line);margin:0;padding:9px 22px 10px}
+  summary{cursor:pointer;color:#c8d7e2;font-size:12px;font-weight:650;width:fit-content}
+  details dl{margin:9px 0 3px;display:grid;gap:4px 12px;grid-template-columns:max-content minmax(0,1fr);font-size:12px;color:var(--soft)}
+  details code{color:#dbe7ed;overflow-wrap:anywhere}
+  .scoring{margin-top:14px;padding:12px 15px;display:grid;grid-template-columns:max-content 1fr;gap:13px}
+  .scoring p{font-size:12px;color:#bac9d4;line-height:1.5}
+  footer{margin-top:16px;display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;color:#91a2b1;font-size:11px}
+  footer strong{color:#b8c9d6}
+  @media(max-width:980px){.shell{width:min(100% - 44px,1260px)}.workspace{grid-template-columns:218px minmax(0,1fr)}.inspect-body{grid-template-columns:1fr}.criteria{border-right:0;border-bottom:1px solid var(--line);padding-bottom:13px}.criteria ol{grid-template-columns:1fr 1fr}.trials{padding-inline:22px}}
+  @media(max-width:700px){.shell{width:calc(100% - 28px)}.top{min-height:58px}.top-meta{font-size:9px}main{padding-top:19px}.hero-main{grid-template-columns:1fr;padding:18px;gap:20px}.hero-foot{padding:9px 18px}.hero-foot .clearance{margin-left:0}.metrics{max-width:440px;gap:9px}.metric{padding-left:10px}.metric dd{font-size:32px}.metric.primary dd{font-size:47px}.workspace{grid-template-columns:1fr;gap:10px;margin-top:13px}.rail{padding:9px}.choices{grid-template-columns:1fr 1fr}.choice{min-height:45px}.rail-count{display:none}.inspect-head,.criteria,.trials,details{padding-left:15px;padding-right:15px}footer{margin-top:13px}}
+  @media(max-width:420px){.criteria ol{grid-template-columns:1fr;gap:6px}.choice{grid-template-columns:21px minmax(0,1fr);padding-inline:3px;gap:2px}.choice strong{font-size:12px}.choice small{font-size:10px}.scoring{grid-template-columns:1fr;gap:4px}th:nth-child(2),td:nth-child(2){width:83px}th:last-child,td:last-child{width:46px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#task-inspector">Skip to task results</a>
+<header>
+  <div class="shell top">
+    <div class="brand"><span class="mark" aria-hidden="true">F</span> ForgeBench</div>
+    <div class="top-meta"><span class="dot" aria-hidden="true"></span> Captured run <span aria-hidden="true">/</span> Read-only</div>
+  </div>
+</header>
+<main class="shell">
+  <section class="hero" aria-labelledby="page-title">
+    <div class="hero-main">
+      <div>
+        <p class="eyebrow">Coding Task Factory / Track 1</p>
+        <h1 id="page-title">Judge Console</h1>
+        <p class="subtitle">Five Click coding tasks, verified from one pinned starting commit.</p>
+      </div>
+      <dl class="metrics" aria-label="Captured run summary">
+        <div class="metric primary"><dt>Harbor validated</dt><dd id="harbor-count">5/5</dd></div>
+        <div class="metric"><dt>Verified trials</dt><dd id="trial-count">21</dd></div>
+        <div class="metric"><dt>Infrastructure errors</dt><dd id="infra-count">0</dd></div>
+      </dl>
+    </div>
+    <div class="hero-foot"><strong class="mono">pallets/click</strong><span class="base">Pinned base</span><code id="base-commit"></code><span class="clearance">Public release not cleared</span></div>
+  </section>
+
+  <div class="workspace">
+    <aside class="rail" aria-label="Task selection">
+      <fieldset>
+        <legend class="meta-label">Task index · 05</legend>
+        <div class="choices" id="choices"></div>
+      </fieldset>
+    </aside>
+    <section class="inspector" id="task-inspector" tabindex="-1" aria-labelledby="task-title">
+      <div class="inspect-head">
+        <div class="inspect-kicker"><span id="task-feature" class="meta-label"></span><span class="token">Harbor valid</span></div>
+        <h2 id="task-title">Task inspector</h2>
+        <p id="task-intent"></p>
+      </div>
+      <div class="inspect-body">
+        <div class="criteria">
+          <h3 class="meta-label">Acceptance criteria</h3>
+          <ol id="criteria"></ol>
+        </div>
+        <div class="trials">
+          <div class="trial-label"><h3 id="trial-title" class="meta-label">Trial evidence</h3><span id="reported"></span></div>
+          <table aria-labelledby="trial-title">
+            <thead><tr><th scope="col">Trial</th><th scope="col">Regressions</th><th scope="col">Reward</th></tr></thead>
+            <tbody id="trial-rows"></tbody>
+          </table>
+          <p class="note" id="trial-note" hidden></p>
+        </div>
+      </div>
+      <details>
+        <summary>Evidence record</summary>
+        <dl><dt>Package ID</dt><dd><code id="package-id"></code></dd><dt>Report SHA-256</dt><dd><code id="report-digest"></code></dd></dl>
+      </details>
+    </section>
+  </div>
+  <section class="scoring" aria-labelledby="scoring">
+    <h2 id="scoring" class="meta-label">How rewards work</h2>
+    <p>With all regressions green, reward equals the share of feature checks passed. One of two earns <strong>0.5</strong>. Any regression failure forces <strong>0</strong>. An infrastructure failure has <strong>no reward</strong>, not zero.</p>
+  </section>
+  <footer><span><strong>Captured Harbor validation</strong> · Reference, no-op and scripted negative controls. Not a live runner or model leaderboard.</span><span>Technical validation is not public submission clearance.</span></footer>
+  <p class="sr" id="announcement" role="status"></p>
+  <noscript><p>This offline viewer needs JavaScript to display the task-by-task evidence.</p></noscript>
+</main>
+<script id="run-data" type="application/json">
+{"validated": 5, "trials": 21, "infrastructureErrors": 0, "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1", "tasks": [{"short": "Parameter provenance", "title": "Inspect parameter provenance", "intent": "Give CLI diagnostics a single call to inspect where parsed options came from.", "criteria": ["Return a mapping of recorded parameter names and their source types.", "Filter by source on request. A caller’s edits to the returned mapping must not change the context."], "note": "Each wrong implementation passes one of two feature checks and preserves all 2,434 regressions, so each earns 0.5.", "feature": "F-00beaac1b4", "package": "click__F-00beaac1b4__click-parameter-sources", "digest": "c22d451d78b883470f66c9986b6c279f4b477a13095bd2cf046beaccd3114929", "required": 2434, "reported": 2461, "rows": [["oracle", "Reference", 1.0, 2434], ["nop", "No-op", 0.0, 2434], ["neg-return-mutable-state", "Returns mutable state", 0.5, 2434], ["neg-exclude-selected-source", "Excludes selected source", 0.5, 2434], ["neg-discard-unfiltered-sources", "Drops unfiltered sources", 0.5, 2434]]}, {"short": "Echo terminator", "title": "Configure the echo terminator", "intent": "Let CLI tools append a custom record separator without changing existing stream behavior.", "criteria": ["On a text stream, append the requested text instead of a newline.", "On a binary stream, honor a bytes terminator. Suppress it when nl=False."], "note": "Ignoring nl=False leaves 1,971 of 2,434 regressions green. The 463 regression failures force reward 0.", "feature": "F-19dcac5d9c", "package": "click__F-19dcac5d9c__click-echo-terminator", "digest": "3d2a5a2c61d4382c7926e2347491b2a4fc52ef8b82b7a6b69cb7658bb58ff54e", "required": 2434, "reported": 2461, "rows": [["oracle", "Reference", 1.0, 2434], ["nop", "No-op", 0.0, 2434], ["neg-discard-terminator", "Discards terminator", 0.0, 2434], ["neg-ignore-no-newline", "Ignores nl=False", 0.0, 1971]]}, {"short": "Prefix-grouped help", "title": "Group CLI help by prefix", "intent": "Organize crowded help pages by workflow without changing command invocation.", "criteria": ["When enabled, group visible hyphenated commands by their first segment and keep full names.", "Keep plain commands in the default section, leave hidden commands out, and preserve dispatch."], "note": "", "feature": "F-901f00121d", "package": "click__F-901f00121d__click-prefix-help", "digest": "9a4312bdf7de67900db5cf27e07befd530c73c0d3e8c5fb4064c4136178d08d9", "required": 2434, "reported": 2461, "rows": [["oracle", "Reference", 1.0, 2434], ["nop", "No-op", 0.0, 2434], ["neg-discard-prefix", "Discards prefix", 0.0, 2434], ["neg-strip-full-name", "Strips full command name", 0.0, 2434]]}, {"short": "ISO 8601 dates", "title": "Accept ISO 8601 date-times", "intent": "Support timestamp inputs from other tools without losing precision or custom formats.", "criteria": ["With ISO parsing enabled, preserve numeric UTC offsets and fractional seconds.", "Keep custom formats working and parse the Z suffix as UTC."], "note": "", "feature": "F-a9bb2a4447", "package": "click__F-a9bb2a4447__click-iso8601", "digest": "40b0ded2ccf65ab7693507e4060e57593ac7ee702b06745dcb9edb188b9a55b9", "required": 2434, "reported": 2461, "rows": [["oracle", "Reference", 1.0, 2434], ["nop", "No-op", 0.0, 2434], ["neg-ignore-offset", "Ignores UTC offset", 0.0, 2434], ["neg-use-date-only", "Accepts date only", 0.0, 2434]]}, {"short": "Confirmation budget", "title": "Limit invalid confirmations", "intent": "Bound invalid retries for interactive confirmation in scripts.", "criteria": ["At the limit, show the existing invalid-input message and abort before reading another answer.", "Within the budget, keep yes, no, default and abort behavior unchanged."], "note": "Allowing an extra attempt passes one of the two feature checks. Stopping one attempt early scores 0.", "feature": "F-afa48710a2", "package": "click__F-afa48710a2__click-confirm-budget", "digest": "4f518101379929d036edf88cdc82da28a1a3f21630c588c26c8bc18e7ba2d16a", "required": 2434, "reported": 2461, "rows": [["oracle", "Reference", 1.0, 2434], ["nop", "No-op", 0.0, 2434], ["neg-one-extra-attempt", "Allows one extra attempt", 0.5, 2434], ["neg-one-fewer-attempt", "Stops one attempt early", 0.0, 2434]]}]}
+</script>
+<script>
+'use strict';
+const run = JSON.parse(document.getElementById('run-data').textContent);
+const get = (id) => document.getElementById(id);
+const put = (id, content) => { get(id).textContent = content; };
+const element = (tag, content, name) => {
+  const node = document.createElement(tag);
+  if (content !== null) node.textContent = content;
+  if (name) node.className = name;
+  return node;
+};
+const number = new Intl.NumberFormat('en-US');
+put('harbor-count', run.validated + '/' + run.tasks.length);
+put('trial-count', run.trials);
+put('infra-count', run.infrastructureErrors);
+put('base-commit', run.commit);
+function render(index, announce) {
+  const task = run.tasks[index];
+  put('task-feature', 'Task ' + String(index + 1).padStart(2, '0') + ' / ' + task.feature);
+  put('task-title', task.title);
+  put('task-intent', task.intent);
+  get('criteria').replaceChildren(...task.criteria.map((text, i) => {
+    const li = element('li', null);
+    li.append(element('code', 'AC' + (i + 1)), element('span', text));
+    return li;
+  }));
+  put('reported', number.format(task.reported) + ' cases per trial');
+  get('trial-rows').replaceChildren(...task.rows.map(([id, name, score, passed]) => {
+    const tr = element('tr', null, passed < task.required ? 'regressed' : '');
+    const label = element('td', null);
+    label.append(element('span', name, 'trial-name'), element('code', id, 'trial-id'));
+    const regressions = element('td', number.format(passed) + '/' + number.format(task.required), 'counts');
+    regressions.setAttribute('aria-label', passed + ' of ' + task.required + ' regressions passed');
+    const reward = element('td', null);
+    reward.append(element('span', String(score), 'badge' + (score === 1 ? ' full' : score > 0 ? ' partial' : '')));
+    tr.append(label, regressions, reward);
+    return tr;
+  }));
+  put('trial-note', task.note || '');
+  get('trial-note').hidden = !task.note;
+  put('package-id', task.package);
+  put('report-digest', task.digest);
+  if (announce) put('announcement', task.title + ', ' + task.rows.length + ' captured trials.');
+}
+run.tasks.forEach((task, index) => {
+  const label = element('label', null, 'choice');
+  const radio = element('input', null);
+  radio.type = 'radio';
+  radio.name = 'task';
+  radio.checked = index === 0;
+  radio.addEventListener('change', () => { if (radio.checked) render(index, true); });
+  const text = element('span', null);
+  text.append(element('strong', task.short), element('small', task.feature));
+  const count = element('span', String(task.rows.length) + ' trials', 'rail-count');
+  count.setAttribute('aria-hidden', 'true');
+  label.append(radio, text, count);
+  get('choices').append(label);
+});
+render(0, false);
+</script>
+</body>
+</html>

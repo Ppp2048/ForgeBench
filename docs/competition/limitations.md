@@ -52,10 +52,9 @@ scope.
 9. **Mutation testing is a proxy for test strength.**
    - Operator mutants are limited to the lines the reference adds, capped at 16 per task, plus hand-written
      semantic defects.
-   - Two tasks have recorded *surviving* mutants that pass their tests: fastapi child-collection
-     (`INT n → n+1` at `users.py:190`) and petclinic uniqueness-rule (`STR` at `OwnerController.java:81`).
-   - Phase 6 surfaced both as *needs-stronger-tests*. Both tasks still pass the 0.75 threshold, which was not
-     changed (decision D6).
+   - Three tasks have recorded *surviving* operator mutants; see [the results](results.md#surviving-mutants-weak-spots-recorded-not-hidden).
+   - A surviving mutant can signal a missing test or behavior the specification does not require. Review the
+     requirement before adding an assertion. None of these survivors lowered a task below the 0.75 gate.
 10. **A reference implementation is one valid solution.** The hidden tests check behaviour through the public
     interface (HTTP or MVC) and not the implementation. Even so, an agent could solve the feature in a way the
     specification allows but a test does not anticipate. The *ambiguous* feedback flag exists to catch this once
@@ -71,7 +70,8 @@ scope.
 12. **Harbor runs locally only, and nothing is published.**
     - Tasks carry the upstream licence. Their `publishable` flag is false until the repository licensing review
       is complete (Phase 4.5).
-13. **Network use.** Cloning a repository and building its dependency image need the network. Every test, mutant
-    and Harbor trial runs without it.
+13. **Network use.** Cloning and dependency builds can use the network. The local task-validation sandbox uses
+    no network or an internal network for required services. The current Harbor export has not established the
+    same external-egress restriction; do not interpret separate verifier execution as an offline guarantee.
 14. **Failure categories.** The *architecture* category is assigned only by manual annotation; every other
     category is automatic.

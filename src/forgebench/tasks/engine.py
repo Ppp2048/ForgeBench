@@ -16,7 +16,6 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-import shlex
 import shutil
 import time
 from pathlib import Path
@@ -259,9 +258,7 @@ def _format(runner: validate.Runner, prof, tree: Path, files: list[str], out: Pa
     if runner.java:
         script = "cd /work && chmod +x mvnw && ./mvnw -B -ntp -o -q spring-javaformat:apply"
     else:
-        rel = [f[len(prof.project_dir) + 1:] for f in files if f.startswith(prof.project_dir + "/") and f.endswith(".py")]
-        q = " ".join(shlex.quote(f) for f in rel)
-        script = f"cd /work/{prof.project_dir} && (ruff check --fix --no-cache {q}; ruff format --no-cache {q})"
+        script = prof.format_script(files)
     r = sandbox.run(runner.image, script, tree, out, timeout=900)
     if r.exit_code != 0:
         raise TaskError(f"formatter failed ({r.exit_code}): {(r.stdout + r.stderr)[-800:]}")

@@ -311,6 +311,7 @@ def crud_delete(r: Repo, cand: dict) -> Plan:
     n = {"remove": f"test_delete_{snake}_removes_it", "unknown": f"test_delete_unknown_{snake}_is_not_found",
          "auth": f"test_delete_{snake}_requires_authentication", "vis": f"test_delete_{snake}_follows_read_visibility",
          "list": f"test_deleted_{snake}_leaves_the_list"}
+    no_content = '\n    assert rsp.content == b""' if status == 204 else ""
     tests = [f'''
 
 def {n["remove"]}(
@@ -320,15 +321,23 @@ def {n["remove"]}(
 ) -> None:
     url = URL.format(_id({fixture}))
     rsp = client.delete(url, headers=normal_user_token_headers)
-    assert rsp.status_code == {status}
-    assert client.get(url, headers=normal_user_token_headers).status_code == 404
+    assert rsp.status_code == {status}{no_content}
+    missing = client.get(url, headers=normal_user_token_headers)
+    assert missing.status_code == 404
+    repeated = client.delete(url, headers=normal_user_token_headers)
+    assert repeated.status_code == missing.status_code
+    assert repeated.content == missing.content
 
 
 def {n["unknown"]}(
     client: TestClient, normal_user_token_headers: dict[str, str]
 ) -> None:
-    rsp = client.delete(URL.format({id_new}), headers=normal_user_token_headers)
-    assert rsp.status_code == 404
+    url = URL.format({id_new})
+    missing = client.get(url, headers=normal_user_token_headers)
+    assert missing.status_code == 404
+    rsp = client.delete(url, headers=normal_user_token_headers)
+    assert rsp.status_code == missing.status_code
+    assert rsp.content == missing.content
 
 
 def {n["auth"]}(
@@ -424,7 +433,8 @@ def {name}(
     spec = {
         "title": cand["name"],
         "problem_statement": cand["user_problem"] + f" Add an endpoint that deletes one {ent_words}.",
-        "interface": {"method": "DELETE", "path": full, "success": f"{status} with an empty body"},
+        "interface": {"method": "DELETE", "path": full,
+                      "success": f"{status} with an empty body" if status == 204 else str(status)},
         "requirements": [
             f"`DELETE {full}` deletes the {ent_words} with that id and answers {status}.",
             f"A {ent_words} is found exactly as `GET {full}` finds it today: the same lookup, the same visibility "
@@ -438,7 +448,7 @@ def {name}(
              "then": f"{status}; a following GET answers 404" + ("; it is no longer listed" if lst else "")
                      + (f"; its {dep_txt} rows are gone" if deps else ""), "source": "phase3:AC1"},
             {"id": "AC2", "given": f"an id that matches no {ent_words}", "when": f"DELETE {full}",
-             "then": "404 and nothing changes", "source": "phase3:AC2"},
+             "then": "same 404 response as GET and nothing changes", "source": "phase3:AC2"},
             {"id": "AC3", "given": "a caller without the access needed to read it (anonymous, or another user)",
              "when": f"DELETE {full}", "then": "rejected with the same status a GET of the same path gives that caller; "
                                                "the record is unchanged", "source": "phase3:AC3"},
@@ -450,7 +460,7 @@ def {name}(
                            "All existing tests must keep passing."],
         "edge_cases": ["Unknown id: 404, no change.", "Another user's record: same answer as reading it.",
                        *(["Records with dependents: the dependents are removed too."] if deps else []),
-                       "Deleting twice: the second request answers 404."],
+                       "Deleting twice: the second request returns the same 404 response as GET."],
         "out_of_scope": ["Frontend changes.", "Soft delete or undo.", "Bulk deletion."],
         "preserve": [f"Every existing endpoint in `{rel}` behaves exactly as before.", "All existing tests pass unchanged."],
         "decisions": [

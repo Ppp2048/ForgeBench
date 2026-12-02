@@ -11,6 +11,7 @@ publishes, uploads or calls a model. See research/phase-4.5/ for the decisions t
 """
 
 HARBOR_VERSION = "0.27.0"
+TRACK1_HARBOR_VERSION = "0.25.0"
 HARBOR_API_VERSION = "2026-10-30"
 HARBOR_TASK_SCHEMA_VERSION = "1.4"
 EXPORTER_VERSION = "0.1.0"

@@ -45,6 +45,7 @@ INVALID_REWARD = {
     "AgentVersionTooOldError", "AuthenticationError", "PermissionDeniedError", "NotFoundError", "CancelledError",
 }
 VERIFIER_FAULT = ("the grader failed", "unexpected error at line")   # our test.sh's own failures
+CONTROL_STAGING_PREFIX = "copying files into /app failed (exit "
 
 
 def _ts(v: str | None) -> datetime | None:
@@ -143,9 +144,22 @@ def parse_trial(trial_dir: Path) -> dict | None:
                               for x in grp.get("not_passed") or []]
     if t["reward_valid"] is None:      # older Harbor: derive from the error policy
         t["reward_valid"] = t["reward"] is not None and t["exception_type"] not in INVALID_REWARD
+    # The trusted scripted fixture never reached the application under test.
+    # Harbor may still return a reward for the unchanged tree, which is not a valid control result.
+    if _control_staging_fault(t):
+        t["reward_valid"] = False
     t["feature_fail_to_pass"] = _fail_to_pass(t.get("task_path"))
     t.update(classify(t))
     return t
+
+
+def _control_staging_fault(t: dict) -> bool:
+    if t.get("agent_name") != "forgebench-control":
+        return False
+    exc = t.get("exception_type")
+    return (exc == "ControlStagingError"
+            or (exc == "RuntimeError"
+                and (t.get("exception_message") or "").startswith(CONTROL_STAGING_PREFIX)))
 
 
 def classify(t: dict) -> dict:
@@ -153,6 +167,9 @@ def classify(t: dict) -> dict:
     reg_failed = bool(t.get("regression_total") and (t.get("regression_passed") or 0) < t["regression_total"])
     exc = t.get("exception_type")
     verr = (t.get("verifier_error") or "")
+    if _control_staging_fault(t):
+        return {"outcome": "infrastructure", "category": "environment", "regression_failed": False,
+                "reason": "ForgeBench scripted control failed while staging fixture files"}
     if not t.get("reward_valid") or t.get("reward") is None:
         return {"outcome": "infrastructure", "category": "environment", "regression_failed": False,
                 "reason": f"{exc or 'no reward'}: reward not valid (Harbor error policy)"}

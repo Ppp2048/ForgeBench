@@ -7,6 +7,7 @@ import hashlib
 import re
 import shlex
 import shutil
+import tomllib
 from pathlib import Path
 
 from .sandbox import Service
@@ -17,6 +18,8 @@ from .sandbox import Service
 POSTGRES = "pgvector/pgvector:pg16@sha256:131dcf7ff6a900545df8e7e092c270aa8c6db2f2c818e408cb45ec21316b74e6"
 PY_BASE = "python:3.14-slim@sha256:9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f"
 UV_IMAGE = "ghcr.io/astral-sh/uv:0.9.7@sha256:ba4857bf2a068e9bc0e64eed8563b065908a4cd6bfb66b531a9c424c8e25e142"
+UV_EDITABLE_INSTALL = "/bin/uv pip install --python /opt/venv/bin/python --offline --no-deps --no-build-isolation -e ."
+FLIT_CORE = "flit-core==3.12.0"
 MAVEN_BASE = "maven:3.9-eclipse-temurin-17@sha256:1a352420f7aba21f5ad08df31bab55f74c013fb491f1ae8ab1dd7ff9ed698584"
 # Python bases a repository may ask for (its own Dockerfile `FROM python:X.Y...`); only digest-pinned ones are offered
 PY_BASES = {
@@ -78,12 +81,15 @@ class PythonUv(Profile):
 
     def __init__(self, ix, slug, project_dir: str, needs_postgres: bool, migrate: bool, members: list[str],
                  prestart: str | None = None, test_env: dict | None = None, uv_root: str = "",
-                 py_base: str = PY_BASE, env_example: str | None = None):
+                 py_base: str = PY_BASE, env_example: str | None = None, source_dir: str | None = None,
+                 editable_project: bool = False):
         super().__init__(ix, slug)
         self.project_dir, self.needs_postgres, self.migrate, self.members = project_dir, needs_postgres, migrate, members
         self.prestart, self.test_env = prestart, dict(test_env or {})
         # uv_root: directory holding uv.lock ("" = repository root, a workspace); otherwise a single uv project
         self.uv_root, self.py_base, self.env_example = uv_root, py_base, env_example
+        self.source_dir = source_dir
+        self.editable_project = editable_project
         pre = f"{uv_root}/" if uv_root else ""
         self.lockfile_paths = [f"{pre}uv.lock", f"{pre}pyproject.toml"] + [f"{m}/pyproject.toml" for m in members]
 
@@ -106,13 +112,19 @@ RUN cd /deps/{self.uv_root} && uv sync --frozen --no-install-project && rm -rf /
 """
             tag = f"forgebench-env-{self.slug}:{_sha(df.encode(), *blobs)[:12]}"
             return tag, df
-        # (workspace form kept byte-identical: the tag of existing images is a hash of this text)
+        # Preserve the dependency recipe for existing workspaces.
+        backend = (f" && /bin/uv pip install --python /opt/venv/bin/python --no-deps {FLIT_CORE}"
+                   if self.editable_project else "")
+        pager = ""
+        if pkg_name == "click" and (base_tree / "tests/test_utils/test_echo_via_pager.py").is_file():
+            pager = ("RUN apt-get update && apt-get install -y --no-install-recommends less=668-1"
+                     " && rm -rf /var/lib/apt/lists/*\n")
         df = f"""FROM {PY_BASE}
-COPY --from={UV_IMAGE} /uv /uvx /bin/
+{pager}COPY --from={UV_IMAGE} /uv /uvx /bin/
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1 UV_PYTHON_DOWNLOADS=never PATH=/opt/venv/bin:$PATH
 WORKDIR /deps
 COPY . .
-RUN uv sync --frozen --no-install-workspace --package {pkg_name} && rm -rf /deps /root/.cache/uv
+RUN uv sync --frozen --no-install-workspace --package {pkg_name}{backend} && rm -rf /deps /root/.cache/uv
 """
         tag = f"forgebench-env-{self.slug}:{_sha(df.encode(), *blobs)[:12]}"
         del pkg
@@ -126,7 +138,8 @@ RUN uv sync --frozen --no-install-workspace --package {pkg_name} && rm -rf /deps
 
     def env(self) -> dict:
         # the workspace package is not installed into the image (it changes per task), so put it on the path
-        e = {"PYTHONPATH": f"/work/{self.project_dir}".rstrip("/."), **self.test_env}
+        import_dir = self.source_dir or self.project_dir
+        e = {"PYTHONPATH": f"/work/{import_dir}".rstrip("/."), **self.test_env}
         if self.needs_postgres:
             if self.db_vars == "parts":   # settings read POSTGRES_SERVER/USER/PASSWORD/DB instead of one URL
                 e.update(POSTGRES_SERVER="db", POSTGRES_PORT="5432", POSTGRES_USER="postgres",
@@ -142,15 +155,24 @@ RUN uv sync --frozen --no-install-workspace --package {pkg_name} && rm -rf /deps
         mig = f"bash {shlex.quote(self.prestart)} >/out/prestart.log 2>&1 && " if self.prestart else             ("alembic upgrade head && " if self.migrate else "")
         # the repository's CI copies its example settings file into place; do the same (never overwriting)
         envf = f"cp -n {shlex.quote(self.env_example)} .env && " if self.env_example else ""
+        install = f"{UV_EDITABLE_INSTALL} && " if self.editable_project else ""
         return (f"set -o pipefail; mkdir -p /out/junit && cd /work/{self.project_dir} && {envf}{mig}"
-                f"python -m pytest -p no:cacheprovider -q -o junit_family=xunit1 --junitxml=/out/junit/pytest.xml {sel}")
+                f"{install}python -m pytest -p no:cacheprovider -q -o junit_family=xunit1 --junitxml=/out/junit/pytest.xml {sel}")
+
+    def _python_file_args(self, files: list[str]) -> str:
+        prefix = "" if self.project_dir == "." else self.project_dir + "/"
+        return " ".join(shlex.quote(f.removeprefix(prefix)) for f in files
+                        if f.startswith(prefix) and f.endswith(".py"))
+
+    def format_script(self, files: list[str]) -> str:
+        args = self._python_file_args(files)
+        return f"cd /work/{self.project_dir} && (ruff check --fix --no-cache {args}; ruff format --no-cache {args})"
 
     def lint_script(self, files: list[str]) -> str | None:
-        rel = [f[len(self.project_dir) + 1:] for f in files if f.startswith(self.project_dir + "/") and f.endswith(".py")]
-        if not rel:
+        args = self._python_file_args(files)
+        if not args:
             return None
-        return f"cd /work/{self.project_dir} && ruff check --no-cache " + " ".join(shlex.quote(f) for f in rel) + \
-               " && ruff format --no-cache --check " + " ".join(shlex.quote(f) for f in rel)
+        return f"cd /work/{self.project_dir} && ruff check --no-cache {args} && ruff format --no-cache --check {args}"
 
     def base_images(self) -> list[str]:
         return [self.py_base, UV_IMAGE] + ([POSTGRES] if self.needs_postgres else [])
@@ -165,6 +187,8 @@ RUN uv sync --frozen --no-install-workspace --package {pkg_name} && rm -rf /deps
         return {**super().to_json(), "project_dir": self.project_dir, "services": [s.image for s in self.services()],
                 "migrations": "alembic upgrade head" if self.migrate else None,
                 "prestart": self.prestart, "test_env": self.test_env, "base_image": self.py_base, "uv_image": UV_IMAGE,
+                **({"source_dir": self.source_dir} if self.source_dir else {}),
+                **({"editable_project": True} if self.editable_project else {}),
                 **({"uv_root": self.uv_root, "db_settings": self.db_vars,
                     "env_file": f"{self.env_example} copied to .env (as the repository's CI does)" if self.env_example else None}
                    if self.uv_root else {})}
@@ -262,8 +286,19 @@ def detect(ix, tree: Path, slug: str) -> Profile | None:
                             test_env[k] = v
                         else:
                             break
+        package = re.search(r'(?m)^name\s*=\s*"([\w-]+)"', pyproj)
+        source_dir = None
+        editable_project = False
+        if not project and package:
+            package_dir = package.group(1).replace("-", "_")
+            if (pdir / "src" / package_dir / "__init__.py").is_file():
+                source_dir = "src"
+                build = tomllib.loads(pyproj).get("build-system", {})
+                editable_project = (build.get("build-backend") == "flit_core.buildapi"
+                                    and build.get("requires") == ["flit_core>=3.11,<4"])
         return PythonUv(ix, slug, project or ".", needs_postgres=bool(re.search(r"psycopg|asyncpg", pyproj)),
-                        migrate=(pdir / "alembic.ini").exists(), members=members, prestart=prestart, test_env=test_env)
+                        migrate=(pdir / "alembic.ini").exists(), members=members, prestart=prestart, test_env=test_env,
+                        source_dir=source_dir, editable_project=editable_project)
     sub = _uv_subproject(tree)
     if sub:
         return sub(ix, slug)

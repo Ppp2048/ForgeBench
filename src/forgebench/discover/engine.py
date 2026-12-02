@@ -9,8 +9,10 @@ from pathlib import Path
 
 import jsonschema
 
+from ..click_features import CLICK_URL
 from ..intel.util import dumps, write_json
 from . import CANDIDATES_SCHEMA, CANDIDATES_SCHEMA_VERSION, DISCOVERY_ENGINE, DISCOVERY_VERSION
+from .click import p_click
 from .domain import Domain
 from .extensions import find_extension_points
 from .impact import build_impact
@@ -35,7 +37,9 @@ def discover(intel_dir: Path, repo: Path, limit: int = 12, strict_commit: bool =
     cx = Ctx(d, xp)
 
     cands, seen, pattern_runs = [], set(), []
-    for p in PATTERNS:
+    is_click = (ix.manifest["repository"].get("remote_url") or "").removesuffix(".git") == CLICK_URL
+    patterns = [*PATTERNS, p_click] if is_click else PATTERNS
+    for p in patterns:
         made = p(cx)
         pattern_runs.append({"pattern": p.__name__[2:].replace("_", "-"), "candidates": len(made)})
         for c in made:

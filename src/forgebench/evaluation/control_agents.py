@@ -40,7 +40,11 @@ except ImportError:  # pragma: no cover - exercised only outside Harbor
     BaseEnvironment = AgentContext = object  # type: ignore[assignment,misc]
 
 STAGE = "/tmp/forgebench-control"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
+
+
+class ControlStagingError(RuntimeError):
+    """A scripted fixture could not be staged for the non-root control worker."""
 
 
 # --------------------------------------------------------------------------- pure helpers (unit-tested)
@@ -160,15 +164,27 @@ class _Control(BaseAgent):  # type: ignore[misc,valid-type]
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_bytes(text.encode("utf-8"))
             await environment.upload_dir(source_dir=tmp, target_dir=STAGE)
-            # copy as the task's agent user (files end up owned by it, like the oracle's solve.sh does);
-            # the staging directory was uploaded as root, so only root can remove it from the sticky /tmp
-            res = await environment.exec(command=f"cp -R {STAGE}/. /app/")
-            if getattr(res, "return_code", 0) not in (0, None):
-                raise RuntimeError(f"copying files into /app failed (exit {res.return_code}): "
-                                   f"{(res.stdout or '')[-500:]} {(res.stderr or '')[-500:]}")
-            await environment.exec(command=f"rm -rf {STAGE}", user="root")
+            try:
+                # The upload can retain the host's private temp-directory mode while becoming root-owned.
+                # Hand only this trial's staged files to ForgeBench's non-root task user.
+                await self._exec_checked(
+                    environment, f"chmod -R u=rwX,go= {STAGE} && chown -R agent:agent {STAGE}",
+                    user="root", action="preparing control upload",
+                )
+                await self._exec_checked(
+                    environment, f"cp -R {STAGE}/. /app/", user="agent", action="copying files into /app",
+                )
+            finally:
+                await environment.exec(command=f"rm -rf {STAGE}", user="root")
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+
+    @staticmethod
+    async def _exec_checked(environment: BaseEnvironment, command: str, *, user: str, action: str) -> None:
+        res = await environment.exec(command=command, user=user)
+        if getattr(res, "return_code", 0) not in (0, None):
+            raise ControlStagingError(f"{action} failed (exit {res.return_code}): "
+                                      f"{(res.stdout or '')[-500:]} {(res.stderr or '')[-500:]}")
 
     async def format(self, environment: BaseEnvironment, task_dir: Path) -> str | None:
         cmd = formatter_command(task_dir)

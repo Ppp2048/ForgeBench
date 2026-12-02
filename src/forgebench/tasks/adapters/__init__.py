@@ -8,15 +8,16 @@ from __future__ import annotations
 from pathlib import Path
 
 from ..edits import AdapterDecline, Plan
-from . import fastapi_layered, fastapi_sqlmodel, spring_mvc
+from . import click, fastapi_layered, fastapi_sqlmodel, spring_mvc
 
-ADAPTERS = [fastapi_sqlmodel, spring_mvc, fastapi_layered]   # layout-specific first, the generic one last
+ADAPTERS = [fastapi_sqlmodel, spring_mvc, fastapi_layered]
 
 
 def plan_for(tree: Path, ix, cand: dict) -> tuple[Plan | None, list[dict]]:
     """First adapter that produces a plan; the decline reasons of the others are returned for the record."""
     declines = []
-    for mod in ADAPTERS:
+    adapters = [click] if cand["pattern"] in click.PATTERNS else ADAPTERS
+    for mod in adapters:
         repo, why = mod.applies(tree, ix, cand)
         if repo is None:
             declines.append({"adapter": mod.NAME, "reason": why})

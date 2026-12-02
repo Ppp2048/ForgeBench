@@ -133,13 +133,14 @@ def main(argv: list[str] | None = None) -> int:
     tv.add_argument("path")
     tv.set_defaults(fn=cmd_task_validate)
 
-    hb = sub.add_parser("harbor", help="Harbor 0.27 export and oracle validation (Phase 5; local only)")
+    hb = sub.add_parser("harbor", help="Harbor task export and local validation")
     hsub = hb.add_subparsers(dest="cmd", required=True)
     he = hsub.add_parser("export", help="export accepted task packages as Harbor task directories")
     he.add_argument("packages", nargs="+", help="package directories, or directories containing packages (batch)")
     he.add_argument("--repo", action="append", required=True, help="checkout holding the packages' starting commit (repeatable)")
     he.add_argument("--out", required=True)
     he.add_argument("--overwrite", action="store_true")
+    he.add_argument("--track1", action="store_true", help="export Click tasks for the India Harbor 0.25 contract")
     he.set_defaults(fn=cmd_harbor_export)
     hv = hsub.add_parser("validate", help="harbor lint + oracle (reward 1) + nop (reward 0) + negative checks (reward 0)")
     hv.add_argument("tasks", nargs="+", help="Harbor task directories, or directories containing them")
@@ -225,7 +226,7 @@ def cmd_harbor_export(a) -> int:
             print(f"{d.name}: skipped ({doc.get('verdict')})")
             continue
         try:
-            meta = export(d, [Path(r) for r in a.repo], Path(a.out), overwrite=a.overwrite)
+            meta = export(d, [Path(r) for r in a.repo], Path(a.out), overwrite=a.overwrite, track1=a.track1)
             v = meta["validation"]["required_tests"]
             print(f"{d.name}: exported ({v['feature']} feature + {v['regression']} regression tests)")
             exported += 1
@@ -239,12 +240,17 @@ def cmd_harbor_export(a) -> int:
 
 
 def cmd_harbor_validate(a) -> int:
-    from .harbor.oracle import validate
+    from .harbor.oracle import HarborError, validate
     status = 0
     rows = []
     for t in _expand(a.tasks, "task.toml"):
         pkg = Path(a.packages) / t.name if a.packages else None
-        rep = validate(t, pkg if pkg and pkg.exists() else None, Path(a.jobs), negatives=a.negatives)
+        try:
+            rep = validate(t, pkg if pkg and pkg.exists() else None, Path(a.jobs), negatives=a.negatives)
+        except HarborError as exc:
+            print(f"{t.name}: FAILED {exc}")
+            status |= 2
+            continue
         rows.append(rep)
         status |= 0 if rep["valid"] else 2
     for r in rows:

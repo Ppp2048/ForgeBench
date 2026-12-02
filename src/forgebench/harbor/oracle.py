@@ -19,9 +19,12 @@ import re
 import shutil
 import subprocess
 import time
+import tomllib
 from pathlib import Path
 
-from . import HARBOR_VERSION
+from . import HARBOR_VERSION, TRACK1_HARBOR_VERSION
+
+TRACK1_MIN_BUILD_SPACE = 7 * 1024**3
 
 DEFAULT_HARBOR = Path(r"D:\sideproject\tool-builds\phase15\venv\Scripts\harbor.exe")
 SECRET = re.compile(r"(API_KEY|APIKEY|TOKEN|SECRET|PASSWORD|CREDENTIAL)", re.I)
@@ -82,14 +85,20 @@ def lint(task: Path, log: Path | None = None) -> dict:
             "findings": findings if findings is not None else out[-2000:]}
 
 
-def run(task: Path, agent: str, jobs: Path, job_name: str, timeout: float = 7200) -> dict:
+def run(task: Path, agent: str, jobs: Path, job_name: str, timeout: float = 7200, *, track1: bool = False) -> dict:
     """One Harbor trial; returns the reward (None if the trial errored) and where its logs are."""
     t0 = time.time()
     job_dir = jobs / job_name
+    if track1 and shutil.disk_usage(Path.home()).free < TRACK1_MIN_BUILD_SPACE:
+        return {"agent": agent, "job": str(job_dir), "exit_code": None, "seconds": 0.0,
+                "reward": None, "exception": "internal storage below the 7 GiB build threshold"}
     if job_dir.exists():
+        if track1:
+            raise HarborError(f"{job_dir} already exists; choose a fresh jobs directory")
         shutil.rmtree(job_dir)
     try:
-        p = _harbor(["run", "-p", str(task), "-a", agent, "-o", str(jobs), "--job-name", job_name, "-n", "1", "-q"],
+        flags = ["-e", "docker", "-k", "1", "--no-delete", "-y"] if track1 else ["-n", "1", "-q"]
+        p = _harbor(["run", "-p", str(task), "-a", agent, "-o", str(jobs), "--job-name", job_name, *flags],
                     timeout, jobs / f"{job_name}.log")
         exit_code = p.returncode
     except subprocess.TimeoutExpired:
@@ -109,6 +118,10 @@ def run(task: Path, agent: str, jobs: Path, job_name: str, timeout: float = 7200
         summary = trials[0] / "verifier" / "forgebench" / "summary.txt"
         if summary.exists():
             res["verifier_summary"] = summary.read_text("utf-8").strip()[:2000]
+        if track1:
+            grade = trials[0] / "verifier" / "forgebench" / "result.json"
+            if grade.is_file():
+                res["grade"] = json.loads(grade.read_text("utf-8"))
         res["trial"] = str(trials[0])
     elif res["exception"] is None:
         res["exception"] = "no trial result written"
@@ -168,15 +181,27 @@ def validate(task: Path, package_dir: Path | None, jobs: Path, *, negatives: int
     task, jobs = Path(task).resolve(), Path(jobs).resolve()
     tid = task.name
     work = jobs / tid
-    work.mkdir(parents=True, exist_ok=True)
-    rep = {"task": tid, "harbor_version": version(), "expected_harbor_version": HARBOR_VERSION,
+    with (task / "task.toml").open("rb") as file:
+        track1 = tomllib.load(file).get("metadata", {}).get("contract") == "india-track1"
+    expected_version = TRACK1_HARBOR_VERSION if track1 else HARBOR_VERSION
+    installed_version = version()
+    if track1:
+        if installed_version != expected_version:
+            raise HarborError(f"Track 1 requires Harbor {expected_version}, found {installed_version}")
+        if package_dir is None or negatives is not None or not semantic_defects(package_dir):
+            raise HarborError("Track 1 validation requires the source package and every semantic control")
+    try:
+        work.mkdir(parents=True, exist_ok=not track1)
+    except FileExistsError as exc:
+        raise HarborError(f"{work} already exists; choose a fresh jobs directory") from exc
+    rep = {"task": tid, "harbor_version": installed_version, "expected_harbor_version": expected_version,
            "started": time.strftime("%Y-%m-%dT%H:%M:%S")}
     log(f"[{tid}] harbor lint")
     rep["lint"] = lint(task, work / "lint.log")
     log(f"[{tid}] oracle")
-    rep["oracle"] = run(task, "oracle", work, "oracle")
+    rep["oracle"] = run(task, "oracle", work, "oracle", track1=track1)
     log(f"[{tid}] oracle reward {rep['oracle']['reward']}; nop")
-    rep["nop"] = run(task, "nop", work, "nop")
+    rep["nop"] = run(task, "nop", work, "nop", track1=track1)
     log(f"[{tid}] nop reward {rep['nop']['reward']}")
     rep["negatives"] = []
     if package_dir is not None and negatives != 0:
@@ -190,7 +215,7 @@ def validate(task: Path, package_dir: Path | None, jobs: Path, *, negatives: int
                 rep["negatives"].append({"defect": d["operator"], "skipped": "defect anchor not unique in the solution"})
                 continue
             log(f"[{tid}] negative {i}/{len(defects)}: {d['operator']}")
-            r = run(variant, "oracle", work, f"neg-{name}")
+            r = run(variant, "oracle", work, f"neg-{name}", track1=track1)
             r["defect"] = d["operator"]
             r["description"] = d["description"]
             rep["negatives"].append(r)
@@ -207,10 +232,32 @@ def validate(task: Path, package_dir: Path | None, jobs: Path, *, negatives: int
         "nop_reward_0": rep["nop"]["reward"] == 0 and not rep["nop"]["exception"],
         "negatives_reward_0": neg_ok,        # every defect scored 0 *with tests running*
         "negatives_none_skipped": not any("skipped" in n for n in rep["negatives"]),
-        "harbor_version": rep["harbor_version"] == HARBOR_VERSION,
+        "harbor_version": rep["harbor_version"] == expected_version,
     }
+    if track1:
+        cases = [rep["oracle"], rep["nop"], *rep["negatives"]]
+        rep["checks"].pop("negatives_reward_0")
+        rep["checks"]["negatives_reward_below_1"] = all(
+            (reward := n.get("reward")) is not None and 0 <= reward < 1 for n in rep["negatives"]
+        )
+        rep["checks"]["all_trials_complete"] = all(_track1_trial_complete(case) for case in cases)
+        nop = rep["nop"].get("grade", {})
+        regression = nop.get("regression", {})
+        rep["checks"]["nop_regressions_pass"] = regression.get("passed", 0) == regression.get("total")
+        rep["checks"]["nop_features_fail"] = nop.get("feature", {}).get("passed") == 0
     rep["valid"] = all(rep["checks"].values())
     rep["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S")
     (work / "harbor-validation.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
     log(f"[{tid}] {'VALID' if rep['valid'] else 'INVALID'} {rep['checks']}")
     return rep
+
+
+def _track1_trial_complete(case: dict) -> bool:
+    grade = case.get("grade", {})
+    return (
+        case.get("exit_code") == 0 and not case.get("exception") and case.get("reward") is not None
+        and grade.get("reward") == case["reward"] and not grade.get("infrastructure_failure", True)
+        and all(group.get("total", 0) > 0 and all(
+            item["outcome"] in {"failed", "error"} for item in group["not_passed"]
+        ) for group in (grade["feature"], grade["regression"]))
+    )
