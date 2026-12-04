@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" role="img" aria-labelledby="title desc">
+<title id="title">ForgeBench task generation and evidence flow</title>
+<desc id="desc">A pinned repository is analyzed and candidates are nominated. A supported profile generates a specification, reference and tests. Quality gates precede Harbor trials and a captured evidence view. The verifier runs submitted code and pytest in the same environment; this is not an independently protected grading boundary.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#656565"/></marker></defs>
+<rect width="1200" height="500" fill="#fff"/>
+<g font-family="Inter,Arial,sans-serif" fill="#171717">
+<text x="40" y="54" font-size="25" font-weight="700">From pinned source to auditable evidence</text>
+<text x="40" y="80" font-size="14" fill="#555">Supported profile · controlled functional trials · CLI-driven workflow</text>
+<rect x="250" y="118" width="660" height="235" rx="8" fill="#fafafa" stroke="#d9d9d9"/>
+<text x="270" y="144" font-size="12" font-weight="700" letter-spacing="1.2" fill="#555">FORGEBENCH CLI</text>
+<g stroke="#656565" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+<path d="M220 228 H270"/><path d="M450 228 H470"/><path d="M650 228 H670"/><path d="M890 228 H930"/><path d="M1050 274 V313"/>
+</g>
+<g fill="#fff" stroke="#b9b9b9" stroke-width="1.2">
+<rect x="40" y="181" width="180" height="94" rx="6" fill="#f0f6fc" stroke="#7899b9"/><rect x="270" y="181" width="180" height="94" rx="6" fill="#f2f8f3" stroke="#82a58a"/><rect x="470" y="181" width="180" height="94" rx="6" fill="#fff8eb" stroke="#b99b62"/><rect x="930" y="181" width="220" height="94" rx="6" fill="#fef4f0" stroke="#bc9180"/><rect x="930" y="314" width="220" height="76" rx="6" fill="#f0f6fc" stroke="#7899b9"/>
+</g>
+<rect x="670" y="181" width="220" height="94" rx="6" fill="#f4f1ff" stroke="#5544bd" stroke-width="1.5"/>
+<g font-size="15" font-weight="700"><text x="58" y="212">Pinned repository</text><text x="288" y="212">Static analysis</text><text x="488" y="212">Nomination</text><text x="688" y="212">Generation + gate</text><text x="948" y="212">Harbor trials</text><text x="948" y="343">Captured evidence</text></g>
+<g font-size="12" fill="#555"><text x="58" y="235">URL or local path</text><text x="58" y="253">Exact source commit</text><text x="288" y="235">Symbols, tests, structure</text><text x="288" y="253">Versioned manifest</text><text x="488" y="235">Candidates and scope</text><text x="488" y="253">Profile preflight</text><text x="688" y="235">Spec · reference · tests</text><text x="688" y="253">Base, reference and checks</text><text x="948" y="235">Reference · no-op · controls</text><text x="948" y="253">Native test runner</text><text x="948" y="364">Audit · CLI / local view</text></g>
+<text x="40" y="430" font-size="13" font-weight="700">Boundary</text><text x="115" y="430" font-size="13" fill="#555">In the tested Click verifier, submitted application code and pytest share a runtime.</text>
+<text x="115" y="452" font-size="13" fill="#555">Controlled results do not establish a protected grader for arbitrary submissions.</text>
+</g></svg>

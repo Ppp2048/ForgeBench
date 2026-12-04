@@ -1,5 +1,15 @@
 # System architecture
 
+## Current Click workflow
+
+![Pinned source, ForgeBench CLI, Harbor trials and captured evidence](assets/forgebench-architecture.svg)
+
+The Click 8.5.1 workflow uses Harbor 0.25.0. Its reference, no-op and scripted-control results are captured evidence; the CLI drives generation and validation, while the local view reads a saved audit. The tested Click verifier runs submitted application code and pytest in the same environment; it is not evidence of an independently protected grader for arbitrary submissions. See the [current README](../../README.md) and [release scope](release-scope.md).
+
+## Historical Phase 7 architecture
+
+The section below preserves the earlier Phase 7 description and its Harbor 0.27 context. It is historical documentation, not a claim that the stronger isolation wording below was independently verified for the current Click release.
+
 ForgeBench turns an existing software repository into **verified feature-development tasks** and evaluates agents
 on them through **Harbor 0.27**. It is one Python package (`forgebench`, Python 3.13) with one command-line entry
 point. Every stage reads the previous stage's versioned output and writes its own.
