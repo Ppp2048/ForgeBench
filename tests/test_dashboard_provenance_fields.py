@@ -45,3 +45,19 @@ def test_saved_provenance_is_allowlisted(monkeypatch, tmp_path, task, digest, ex
     assert result["task_id"] == expected_task
     assert result["export_digest"] == expected_digest
     assert result["trials"][0]["reward"] == 1
+
+
+def test_authorized_audit_can_be_read_without_original_ssd(monkeypatch, tmp_path):
+    audit = tmp_path / "captured.json"
+    payload = {"input_commit": dashboard.COMMIT, "technical_packages_verified": 1,
+               "trials_verified": 1, "infrastructure_errors": 0,
+               "packages": [{"feature": "F-echo", "trials": [{"case": "oracle", "reward": 1,
+                   "feature_passes": 2, "regression_passes": 10,
+                   "test_counts": {"tests": 12, "skipped": 0}}]}]}
+    audit.write_text(json.dumps(payload))
+    monkeypatch.setattr(dashboard, "SAVED", audit)
+    monkeypatch.setattr(dashboard, "SAVED_SHA256", hashlib.sha256(audit.read_bytes()).hexdigest())
+    monkeypatch.setattr(dashboard, "storage_ready", lambda: False)
+    assert dashboard.saved_runs()[0]["report"]["trials"] == 1
+    audit.write_text(json.dumps({**payload, "infrastructure_errors": 1}))
+    assert dashboard.saved_runs() == []

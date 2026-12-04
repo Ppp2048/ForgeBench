@@ -157,7 +157,7 @@ def trusted_audit_hashes() -> set[str]:
 
 
 def saved_runs() -> list[dict]:
-    if not storage_ready() or not SAVED.is_file():
+    if not SAVED.is_file():
         return []
     try:
         content = SAVED.read_bytes()
@@ -489,10 +489,14 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
+    global SAVED
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--audit", type=Path, help="Local captured audit file (still subject to the trusted hash check)")
     parser.add_argument("--worker", nargs=2, metavar=("ID", "LOCK_FD"))
     args = parser.parse_args()
+    if args.audit is not None:
+        SAVED = args.audit.expanduser().resolve()
     if args.worker:
         job_id, fd = args.worker
         if not JOB_PATTERN.fullmatch(job_id):
