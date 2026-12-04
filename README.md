@@ -104,7 +104,7 @@ The output directory contains the analysis, candidate list, generated task packa
 
 ## Captured evidence dashboard
 
-A read-only dashboard prototype is being developed separately. The benchmark results above are captured trial results, not live execution, and the dashboard is not yet a judge-accessible deployment. The CLI remains the task-generation engine.
+The [local dashboard](web/README.md) uses OpenUI components to inspect a known, hash-checked captured audit. It runs on loopback and labels saved results as captured, not live. The original audit is not bundled here and its default path is specific to the original SSD, so another machine will see an unavailable-evidence message until an authorized audit is made accessible. The local interface is a prototype; full visual and interaction parity remain unverified. The CLI remains the task-generation engine.
 
 ## Limitations
 
